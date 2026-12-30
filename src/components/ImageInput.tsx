@@ -5,22 +5,39 @@ interface Props {
   label: string;
   slot: ImageSlot;
   value: ThemeImage | null;
+  /** Imagen del estilo base, que se usa si no se elige otra. */
+  original: string;
   onChange: (r: ThemeImage | null) => void;
 }
 
 /** URL local para previsualizar los bytes subidos (la CSP admite blob: en img-src). */
 export function useObjectUrl(r: ThemeImage | null): string | null {
-  const [url, setUrl] = useState<string | null>(null);
+  const [made, setMade] = useState<{ data: Uint8Array; url: string } | null>(null);
   useEffect(() => {
-    if (!r) { setUrl(null); return; }
+    if (!r) return;
     const u = URL.createObjectURL(new Blob([r.data as BlobPart], { type: MIME[r.kind] }));
-    setUrl(u);
+    setMade({ data: r.data, url: u });
     return () => URL.revokeObjectURL(u);
   }, [r?.data, r?.kind]);
-  return url;
+  // Justo después de cambiar de imagen, la URL guardada es la de la anterior y ya no sirve.
+  return r && made?.data === r.data ? made.url : null;
 }
 
-export function ImageInput({ label, slot, value, onChange }: Props) {
+/** Los encabezados pueden ser válidos y el resto del archivo no: se comprueba que el navegador pueda mostrarla. */
+async function assertDecodes(image: ThemeImage) {
+  const url = URL.createObjectURL(new Blob([image.data as BlobPart], { type: MIME[image.kind] }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+  } catch {
+    throw new Error("La imagen está dañada o incompleta.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export function ImageInput({ label, slot, value, original, onChange }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +51,9 @@ export function ImageInput({ label, slot, value, onChange }: Props) {
     if (file.size > rule.max) { setError(`Pesa ${Math.round(file.size / 1024)} KB; el máximo es ${rule.max / 1024} KB.`); return; }
     const data = new Uint8Array(await file.arrayBuffer());
     try {
-      onChange({ ...checkImage(data, slot), data });
+      const image = { ...checkImage(data, slot), data };
+      await assertDecodes(image);
+      onChange(image);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -58,7 +77,7 @@ export function ImageInput({ label, slot, value, onChange }: Props) {
         onDrop={onDrop}
       >
         <div className={`thumb thumb-${slot}`} aria-hidden="true">
-          {preview ? <img src={preview} alt="" /> : <span>la del estilo base</span>}
+          <img src={preview ?? original} alt="" />
         </div>
         <div className="image-meta">
           <small>{value ? `${value.kind.toUpperCase()} ${Math.round(value.width)}×${Math.round(value.height)}, ${Math.ceil(value.data.length / 1024)} KB` : rule.hint}</small>
@@ -66,7 +85,7 @@ export function ImageInput({ label, slot, value, onChange }: Props) {
             <input ref={input} id={id} type="file" hidden accept={rule.kinds.map((k) => MIME[k]).join(",")}
               onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
             <button type="button" className="sec small" onClick={() => input.current?.click()}>{value ? "Reemplazar…" : "Elegir imagen…"}</button>
-            {value && <button type="button" className="link small" onClick={() => onChange(null)}>Volver a la del estilo base</button>}
+            {value && <button type="button" className="link small" onClick={() => { setError(null); onChange(null); }}>Volver a la original</button>}
             <span className="muted small">o arrástrela aquí</span>
           </div>
           {error && <p className="error small" role="alert">{error}</p>}

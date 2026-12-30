@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BaseStyle } from "../model/colors";
+import type { ThemeImage } from "../model/images";
 import { withFonts, withImages } from "../preview/assets";
+import { useObjectUrl } from "./ImageInput";
 import { VIEW_WIDTH, loadPage, type Page, type View } from "../preview/pages";
 
-interface Props { base: BaseStyle; view: View; css: string }
+interface Props { base: BaseStyle; view: View; css: string; logo: ThemeImage | null }
 
 /**
  * Portada capturada de un DSpace real, con el CSS recién compilado.
  * La CSP bloquea los estilos en línea: las hojas se construyen y los atributos style se aplican por código.
  */
-export function Preview({ base, view, css }: Props) {
+export function Preview({ base, view, css, logo }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [page, setPage] = useState<Page | null>(null);
@@ -55,6 +57,22 @@ export function Preview({ base, view, css }: Props) {
       return sheet;
     });
   }, [doc, css, page, base]);
+
+  const logoUrl = useObjectUrl(logo);
+  useEffect(() => {
+    const img = doc?.querySelector<HTMLImageElement>("#header-logo");
+    if (!img || !logo || !logoUrl) return;
+    // Lo mismo que hace el header del theme con custom/theme-config.ts.
+    const before = { src: img.src, width: img.getAttribute("width")!, height: img.getAttribute("height")!, ratio: img.style.getPropertyValue("--logo-ratio") };
+    const set = (v: typeof before) => {
+      img.src = v.src;
+      img.setAttribute("width", v.width);
+      img.setAttribute("height", v.height);
+      img.style.setProperty("--logo-ratio", v.ratio);
+    };
+    set({ src: logoUrl, width: `${logo.width}`, height: `${logo.height}`, ratio: `${logo.width / logo.height}` });
+    return () => set(before);
+  }, [doc, logo, logoUrl]);
 
   const width = VIEW_WIDTH[view];
   const scale = size.width ? Math.min(1, size.width / width) : 1;

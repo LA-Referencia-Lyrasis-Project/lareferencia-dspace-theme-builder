@@ -2,7 +2,7 @@
 
 Aplicación web estática para personalizar el [theme de LA Referencia](https://github.com/LA-Referencia-Lyrasis-Project/lareferencia-dspace-theme) y ver el resultado antes de instalarlo. Todo ocurre en el navegador: no hay servidor ni cuentas.
 
-**En desarrollo.** Por ahora permite elegir el estilo base (LA Referencia o DSpace), cambiar cinco colores y verlos en una imitación de la portada, en escritorio y móvil. Todavía no exporta el theme.
+**En desarrollo.** Por ahora permite elegir el estilo base (LA Referencia o DSpace), cambiar el logo, el favicon y los colores (con aviso de contraste bajo) y ver el resultado en una imitación de la portada, en escritorio y móvil. Todavía no guarda el trabajo ni exporta el theme.
 
 ## Desarrollo
 

@@ -1,0 +1,62 @@
+import { COLORS, HEX, effectiveColor, type BaseStyle, type ColorName } from "../model/colors";
+import { MIN_CONTRAST, contrastWarnings } from "../model/contrast";
+import type { Project } from "../model/project";
+import { baseImages } from "../preview/assets";
+import { ImageInput } from "./ImageInput";
+import { ColorInput } from "./inputs";
+
+const BASES: { id: BaseStyle; label: string }[] = [
+  { id: "lareferencia", label: "LA Referencia" },
+  { id: "dspace", label: "DSpace" },
+];
+const ratioText = (n: number) => (Math.floor(n * 10) / 10).toLocaleString("es", { minimumFractionDigits: 1 });
+
+interface Props { project: Project; onChange: (update: (p: Project) => Project) => void }
+
+export function Controls({ project, onChange }: Props) {
+  const { base, colors, logo, favicon } = project;
+  const warnings = contrastWarnings(base, colors);
+  const originals = baseImages(base);
+
+  const setColor = (name: ColorName, value: string | undefined) => onChange((p) => {
+    const next = { ...p.colors };
+    if (value === undefined) delete next[name]; else next[name] = value;
+    return { ...p, colors: next };
+  });
+
+  const color = ({ name, label, hint }: (typeof COLORS)[number]) => {
+    const w = warnings[name], typed = colors[name];
+    return (
+      <ColorInput key={name} label={label} hint={hint} value={typed ?? effectiveColor(name, base, colors)}
+        error={typed !== undefined && !HEX.test(typed) ? "Escriba un código de seis cifras, por ejemplo #3a5182." : undefined}
+        warning={w && `Contraste bajo con ${w.against}: ${ratioText(w.ratio)}. Se recomienda ${ratioText(MIN_CONTRAST)} o más.`}
+        onChange={(v) => setColor(name, v)} onReset={typed === undefined ? undefined : () => setColor(name, undefined)} />
+    );
+  };
+  const advanced = COLORS.filter((c) => "advanced" in c);
+  const hiddenWarnings = advanced.filter((c) => warnings[c.name]).length;
+
+  return (
+    <section className="card controls" aria-label="Personalización">
+      <fieldset>
+        <legend>Estilo base</legend>
+        <div className="inline">
+          {BASES.map((b) => (
+            <label key={b.id} className="check"><input type="radio" name="base" checked={base === b.id} onChange={() => onChange((p) => ({ ...p, base: b.id }))} /> {b.label}</label>
+          ))}
+        </div>
+      </fieldset>
+
+      <h2>Imágenes</h2>
+      <ImageInput label="Logo" slot="logo" value={logo} original={originals.logo} onChange={(v) => onChange((p) => ({ ...p, logo: v }))} />
+      <ImageInput label="Favicon (ícono de la pestaña)" slot="favicon" value={favicon} original={originals.favicon} onChange={(v) => onChange((p) => ({ ...p, favicon: v }))} />
+
+      <h2>Colores</h2>
+      {COLORS.filter((c) => !("advanced" in c)).map(color)}
+      <details>
+        <summary>Colores avanzados{hiddenWarnings > 0 && <span className="tag warn-tag">{hiddenWarnings} {hiddenWarnings === 1 ? "aviso" : "avisos"}</span>}</summary>
+        {advanced.map(color)}
+      </details>
+    </section>
+  );
+}

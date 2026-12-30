@@ -1,6 +1,7 @@
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { customSass } from "./colors";
+import { customCss, customSass, effectiveColor, validColors } from "./colors";
+import { contrast, contrastWarnings } from "./contrast";
 import { checkImage, detectImage } from "./images";
 import { crc32, makeZip } from "./zip";
 
@@ -40,6 +41,7 @@ describe("imágenes", () => {
   it("aplica las reglas de cada lugar", () => {
     expect(checkImage(png(64, 64), "favicon")).toEqual({ kind: "png", width: 64, height: 64 });
     expect(() => checkImage(png(64, 32), "favicon")).toThrow(/cuadrada/);
+    expect(() => checkImage(png(64, 64).slice(0, 60), "favicon")).toThrow(/incompleto/);
     expect(() => checkImage(png(32, 32), "favicon")).toThrow(/48/);
     expect(() => checkImage(text("<svg/>"), "favicon")).toThrow(/no admitido/);
     expect(() => checkImage(new Uint8Array(600 * 1024).fill(1), "logo")).toThrow(/máximo/);
@@ -61,5 +63,32 @@ describe("colores", () => {
     expect(customSass({})).toBe("");
     expect(customSass({ primary: "#7a1f3d", "link-color": "#8b0000" })).toBe("$primary: #7a1f3d;\n$link-color: #8b0000;\n");
     for (const bad of ["red", "#fff", "#12345g", "#000000; @import 'x'", ""]) expect(() => customSass({ primary: bad })).toThrow(/inválido/);
+  });
+  it("separa variables SASS y CSS", () => {
+    expect(customCss({ primary: "#7a1f3d" })).toBe("");
+    expect(customCss({ "lareferencia-home-news-color": "#ffee00" })).toBe(":root {\n  --lareferencia-home-news-color: #ffee00;\n}\n");
+    expect(customSass({ "lareferencia-home-news-color": "#ffee00" })).toBe("");
+    expect(() => customCss({ "lareferencia-home-news-color": "red;}" })).toThrow(/inválido/);
+  });
+  it("hereda como el theme e ignora códigos incompletos", () => {
+    expect(effectiveColor("footer-background-color", "dspace", { primary: "#112233" })).toBe("#112233");
+    expect(effectiveColor("footer-background-color", "lareferencia", { primary: "#112233" })).toBe("#43515f");
+    expect(effectiveColor("ds-breadcrumb-link-color", "lareferencia", { "link-color": "#445566" })).toBe("#445566");
+    expect(effectiveColor("primary", "dspace", { primary: "#11" })).toBe("#43515f");
+    expect(validColors({ primary: "#11", secondary: "#112233" })).toEqual({ secondary: "#112233" });
+  });
+});
+
+describe("contraste", () => {
+  it("valores de referencia de WCAG", () => {
+    expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
+    expect(contrast("#767676", "#ffffff")).toBeCloseTo(4.54, 2);
+  });
+  it("avisa solo por lo que cambió, también si es heredado", () => {
+    expect(contrastWarnings("lareferencia", {})).toEqual({});
+    expect(contrastWarnings("dspace", {})).toEqual({});
+    expect(Object.keys(contrastWarnings("dspace", { primary: "#ffee00" }))).toEqual(["primary", "footer-background-color"]);
+    expect(Object.keys(contrastWarnings("lareferencia", { primary: "#ffee00" }))).toEqual(["primary", "lareferencia-home-news-color"]);
+    expect(contrastWarnings("lareferencia", { primary: "#7a1f3d" })).toEqual({});
   });
 });

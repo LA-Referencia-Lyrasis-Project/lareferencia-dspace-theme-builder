@@ -7,8 +7,8 @@ const IN_DSPACE = "assets/lareferencia-dspace-theme/";
 
 const files = import.meta.glob<string>(
   [
-    "/vendor/lareferencia-dspace-theme/assets/images/*.*",
-    "/vendor/lareferencia-dspace-theme/variants/dspace/assets/images/*.*",
+    "/vendor/lareferencia-dspace-theme/assets/images/**/*.*",
+    "/vendor/lareferencia-dspace-theme/variants/dspace/assets/images/**/*.*",
     "/vendor/lareferencia-dspace-theme/variants/dspace/assets/fonts/*.woff2",
     "/vendor/dspace-angular/libs/@fortawesome/fontawesome-free/webfonts/*.woff2",
   ],
@@ -16,6 +16,12 @@ const files = import.meta.glob<string>(
 );
 const absolute = (url: string) => new URL(url, document.baseURI).href;
 const fonts = new Map(Object.entries(files).filter(([path]) => path.endsWith(".woff2")).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1), url]));
+
+/** Logo y favicon del estilo base. */
+export function baseImages(base: BaseStyle): { logo: string; favicon: string } {
+  const dir = `${base === "dspace" ? VARIANT : THEME}assets/images/`;
+  return { logo: files[`${dir}logo.${base === "dspace" ? "svg" : "png"}`], favicon: files[`${dir}favicons/favicon.ico`] };
+}
 
 /** Reemplaza las rutas de imágenes de DSpace por las del builder. */
 export function withImages(html: string, base: BaseStyle): string {

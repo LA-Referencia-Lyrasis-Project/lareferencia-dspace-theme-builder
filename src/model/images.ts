@@ -44,7 +44,8 @@ export function checkImage(b: Uint8Array, slot: ImageSlot): CheckedImage {
   if (!kind || !rule.kinds.includes(kind)) throw new Error(`Formato ${kind ?? "desconocido"} no admitido para ${rule.label}. Admite: ${rule.kinds.join(", ")}.`);
   let width = 0, height = 0;
   if (kind === "png") {
-    if (b.length < 24) throw new Error("PNG truncado.");
+    // Los navegadores muestran un PNG cortado sin avisar: se busca el bloque final (IEND).
+    if (b.length < 24 || !new TextDecoder("latin1").decode(b.subarray(24)).includes("IEND")) throw new Error("El PNG está incompleto.");
     const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
     width = v.getUint32(16);
     height = v.getUint32(20);
