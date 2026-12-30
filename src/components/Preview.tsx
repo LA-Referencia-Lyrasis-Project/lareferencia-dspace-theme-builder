@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BaseStyle } from "../model/colors";
 import type { ThemeImage } from "../model/images";
+import { effectiveText, type Lang, type TextKey, type TextOverrides } from "../model/texts";
 import { withFonts, withImages } from "../preview/assets";
 import { useObjectUrl } from "./ImageInput";
 import { VIEW_WIDTH, loadPage, type Page, type View } from "../preview/pages";
 
-interface Props { base: BaseStyle; view: View; css: string; logo: ThemeImage | null }
+interface Props { base: BaseStyle; view: View; css: string; logo: ThemeImage | null; lang: Lang; texts: TextOverrides }
 
 /**
  * Portada capturada de un DSpace real, con el CSS recién compilado.
  * La CSP bloquea los estilos en línea: las hojas se construyen y los atributos style se aplican por código.
  */
-export function Preview({ base, view, css, logo }: Props) {
+export function Preview({ base, view, css, logo, lang, texts }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [page, setPage] = useState<Page | null>(null);
@@ -73,6 +74,19 @@ export function Preview({ base, view, css, logo }: Props) {
     set({ src: logoUrl, width: `${logo.width}`, height: `${logo.height}`, ratio: `${logo.width / logo.height}` });
     return () => set(before);
   }, [doc, logo, logoUrl]);
+
+  useEffect(() => {
+    if (!doc || !page || page.base !== base) return;
+    const put = (selector: string, key: TextKey, apply: (e: Element, text: string) => void) => {
+      const e = doc.querySelector(selector);
+      if (e) apply(e, effectiveText(base, lang, key, texts));
+    };
+    const content = (e: Element, text: string) => { e.textContent = text; };
+    put(".home-news-content h1", "lareferencia.home-news.title", content);
+    put(".home-news-content p.lead", "lareferencia.home-news.subtitle", content);
+    put(".lareferencia-footer > .container > a", "lareferencia.footer.link-text", content);
+    put("#header-logo", "lareferencia.header.logo-alt", (e, text) => e.setAttribute("alt", text));
+  }, [doc, page, base, lang, texts]);
 
   const width = VIEW_WIDTH[view];
   const scale = size.width ? Math.min(1, size.width / width) : 1;

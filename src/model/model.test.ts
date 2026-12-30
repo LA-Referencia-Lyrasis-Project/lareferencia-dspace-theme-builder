@@ -2,7 +2,8 @@ import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { customCss, customSass, effectiveColor, validColors } from "./colors";
 import { contrast, contrastWarnings } from "./contrast";
-import { checkImage, detectImage } from "./images";
+import { checkImage, detectImage, squareCrop } from "./images";
+import { LANGS, TEXTS, baseTexts, isLink, missingLangs, withText } from "./texts";
 import { emptyProject, isEmpty, parseProject } from "./project";
 import { crc32, makeZip } from "./zip";
 
@@ -97,7 +98,7 @@ describe("contraste", () => {
 describe("proyecto leído de afuera", () => {
   it("recupera lo válido", () => {
     const data = png(64, 64);
-    const p = { base: "dspace", colors: { primary: "#7a1f3d" }, logo: null, favicon: { kind: "png", width: 64, height: 64, data } };
+    const p = { ...emptyProject(), base: "dspace", colors: { primary: "#7a1f3d" }, logo: null, favicon: { kind: "png", width: 64, height: 64, data } };
     expect(parseProject(p)).toEqual(p);
     expect(isEmpty(parseProject(p))).toBe(false);
   });
@@ -111,5 +112,30 @@ describe("proyecto leído de afuera", () => {
   });
   it("las medidas salen de la imagen, no de lo declarado", () => {
     expect(parseProject({ logo: { kind: "svg", width: 9, height: 9, data: png(30, 10) } }).logo).toMatchObject({ kind: "png", width: 30, height: 10 });
+  });
+});
+
+it("recorta solo lo casi cuadrado", () => {
+  expect(squareCrop(244, 245)).toEqual({ x: 0, y: 0, size: 244 });
+  expect(squareCrop(512, 500)).toEqual({ x: 6, y: 0, size: 500 });
+  expect(squareCrop(100, 100)).toBeNull();
+  expect(squareCrop(100, 94)).toBeNull();
+});
+
+describe("textos", () => {
+  it("los catálogos del theme tienen todas las claves", () => {
+    for (const { id } of LANGS) for (const { key } of TEXTS) for (const base of ["lareferencia", "dspace"] as const) expect(baseTexts(base, id)[key], `${base} ${id} ${key}`).toBeTruthy();
+  });
+  it("cambia, avisa los idiomas que faltan y vuelve al original", () => {
+    const key = "lareferencia.home-news.title";
+    const t = withText({}, "es", key, "Hola");
+    expect(missingLangs(key, t)).toEqual(["en", "pt-BR", "pt-PT"]);
+    expect(missingLangs(key, {})).toEqual([]);
+    expect(missingLangs(key, withText({}, "es", key, "  "))).toEqual([]);
+    expect(withText(t, "es", key, undefined)).toEqual({});
+  });
+  it("valida enlaces", () => {
+    for (const v of ["https://x.org", "http://x.org/a?b=1#c", "/", "/info/about", "https://ñandú.org/ó"]) expect(isLink(v), v).toBe(true);
+    for (const v of ["", "x.org", "//x.org", "/\\x.org", "javascript:alert(1)", "https://", "https:///x", "https://x.org/a b", "https://x.org/'", "https://x.org/\n", null]) expect(isLink(v), String(v)).toBe(false);
   });
 });

@@ -1,5 +1,4 @@
-import { validColors } from "./colors";
-import { parseProject, type Project } from "./project";
+import { parseProject, validProject, type Project } from "./project";
 
 // IndexedDB y no localStorage: hay que guardar imágenes.
 const STORE = "projects";
@@ -37,7 +36,7 @@ export async function saveProject(p: Project): Promise<void> {
   const db = ready ?? await open();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put({ ...p, colors: validColors(p.colors) }, KEY);
+    tx.objectStore(STORE).put(validProject(p), KEY);
     tx.commit();
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(tx.error);

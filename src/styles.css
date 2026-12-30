@@ -84,6 +84,11 @@ main.editor { max-width: none; display: grid; grid-template-columns: 340px minma
 .controls details { margin-top: 14px; }
 .controls summary { cursor: pointer; color: var(--accent); margin-bottom: 10px; }
 .controls .image-input { flex-direction: column; }
+.controls select { width: 100%; font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: inherit; }
+.help { font-size: 13px; }
+.help ol { padding-left: 18px; }
+.help li { margin-bottom: 8px; }
+.help pre { color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; padding: 8px; overflow-x: auto; background: var(--soft); border-radius: 4px; }
 .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .input .field-error { color: var(--err); }
 .input .field-warning { color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 4px 8px; }

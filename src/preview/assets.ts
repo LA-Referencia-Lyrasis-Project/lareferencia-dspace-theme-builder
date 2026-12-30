@@ -1,5 +1,6 @@
 // Archivos del theme y fuentes que usan las páginas capturadas y el CSS compilado.
 import type { BaseStyle } from "../model/colors";
+import { fontUrls } from "../model/fontUrls";
 
 const THEME = "/vendor/lareferencia-dspace-theme/";
 const VARIANT = THEME + "variants/dspace/";
@@ -15,7 +16,7 @@ const files = import.meta.glob<string>(
   { query: "?url", import: "default", eager: true },
 );
 const absolute = (url: string) => new URL(url, document.baseURI).href;
-const fonts = new Map(Object.entries(files).filter(([path]) => path.endsWith(".woff2")).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1), url]));
+const fonts = new Map(Object.entries({ ...files, ...fontUrls }).filter(([path]) => path.endsWith(".woff2")).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1), url]));
 
 /** Logo y favicon del estilo base. */
 export function baseImages(base: BaseStyle): { logo: string; favicon: string } {

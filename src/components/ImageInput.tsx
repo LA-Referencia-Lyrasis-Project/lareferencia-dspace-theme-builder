@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
-import { IMAGE_RULES, MIME, checkImage, type ImageSlot, type ThemeImage } from "../model/images";
+import { IMAGE_RULES, MIME, checkImage, readImage, squareCrop, type ImageSlot, type ThemeImage } from "../model/images";
 
 interface Props {
   label: string;
@@ -37,10 +37,27 @@ async function assertDecodes(image: ThemeImage) {
   }
 }
 
+/** Recorta un PNG casi cuadrado. Devuelve null si no hace falta o si es claramente rectangular. */
+async function cropToSquare(data: Uint8Array, slot: ImageSlot): Promise<{ data: Uint8Array; notice: string } | null> {
+  if (!IMAGE_RULES[slot].square) return null;
+  const { width, height } = readImage(data, slot);
+  const crop = squareCrop(width, height);
+  if (!crop) return null;
+  const bitmap = await createImageBitmap(new Blob([data as BlobPart], { type: MIME.png })).catch(() => { throw new Error("La imagen está dañada o incompleta."); });
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = crop.size;
+  canvas.getContext("2d")!.drawImage(bitmap, -crop.x, -crop.y);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, MIME.png));
+  if (!blob) throw new Error("No se pudo recortar la imagen.");
+  return { data: new Uint8Array(await blob.arrayBuffer()), notice: `Se recortó de ${width}×${height} a ${crop.size}×${crop.size} para que sea cuadrada.` };
+}
+
 export function ImageInput({ label, slot, value, original, onChange }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [over, setOver] = useState(false);
   const preview = useObjectUrl(value);
   const rule = IMAGE_RULES[slot];
@@ -48,12 +65,16 @@ export function ImageInput({ label, slot, value, original, onChange }: Props) {
   async function take(file: File | undefined) {
     if (!file) return;
     setError(null);
+    setNotice(null);
     if (file.size > rule.max) { setError(`Pesa ${Math.round(file.size / 1024)} KB; el máximo es ${rule.max / 1024} KB.`); return; }
-    const data = new Uint8Array(await file.arrayBuffer());
+    const original = new Uint8Array(await file.arrayBuffer());
     try {
+      const cropped = await cropToSquare(original, slot);
+      const data = cropped?.data ?? original;
       const image = { ...checkImage(data, slot), data };
       await assertDecodes(image);
       onChange(image);
+      setNotice(cropped?.notice ?? null);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -85,9 +106,10 @@ export function ImageInput({ label, slot, value, original, onChange }: Props) {
             <input ref={input} id={id} type="file" hidden accept={rule.kinds.map((k) => MIME[k]).join(",")}
               onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
             <button type="button" className="sec small" onClick={() => input.current?.click()}>{value ? "Reemplazar…" : "Elegir imagen…"}</button>
-            {value && <button type="button" className="link small" onClick={() => { setError(null); onChange(null); }}>Volver a la original</button>}
+            {value && <button type="button" className="link small" onClick={() => { setError(null); setNotice(null); onChange(null); }}>Volver a la original</button>}
             <span className="muted small">o arrástrela aquí</span>
           </div>
+          {notice && <p className="small" role="status">{notice}</p>}
           {error && <p className="error small" role="alert">{error}</p>}
         </div>
       </div>

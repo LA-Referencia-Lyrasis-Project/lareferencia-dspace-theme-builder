@@ -1,6 +1,7 @@
 import { COLORS } from "./colors";
 import { IMAGE_RULES, type ImageKind, type ImageSlot } from "./images";
 import { PROJECT_FILE, PROJECT_FORMAT, PROJECT_VERSION, THEME_FOLDER, imagePath, parseProject, type Project } from "./project";
+import { LANGS, TEXTS } from "./texts";
 import { openZip } from "./unzip";
 
 export interface Opened { project: Project; /** Lo que el ZIP traía y no se pudo recuperar. */ skipped: string[] }
@@ -27,12 +28,20 @@ export async function readThemeZip(bytes: Uint8Array): Promise<Opened> {
     const data = await zip.read(`${root}${THEME_FOLDER}/${imagePath(slot, kind)}`, IMAGE_RULES[slot].max).catch(() => null);
     return data && { data };
   };
-  const project = parseProject({ base: raw.base, colors: raw.colors, logo: await image("logo"), favicon: await image("favicon") });
+  const project = parseProject({ ...raw, logo: await image("logo"), favicon: await image("favicon") });
 
   for (const slot of ["logo", "favicon"] as const) if (raw[slot] != null && !project[slot]) skipped.push(slot);
   const colors = raw.colors && typeof raw.colors === "object" ? Object.keys(raw.colors) : [];
   for (const name of colors) if (!Object.hasOwn(project.colors, name)) {
     skipped.push(`color ${COLORS.find((c) => c.name === name)?.label ?? name.slice(0, 40)}`);
   }
+  const keys = (o: unknown) => (o && typeof o === "object" ? Object.keys(o) : []);
+  const sent = raw.texts as Record<string, unknown> | undefined;
+  for (const lang of keys(sent)) for (const key of keys(sent![lang])) {
+    const kept = project.texts[lang as keyof typeof project.texts];
+    if (!kept || !Object.hasOwn(kept, key)) skipped.push(`${TEXTS.find((t) => t.key === key)?.label ?? key.slice(0, 40)} (${LANGS.find((l) => l.id === lang)?.label ?? lang.slice(0, 10)})`);
+  }
+  if (raw.font != null && !project.font) skipped.push("tipografía");
+  if (raw.footerUrl != null && !project.footerUrl) skipped.push("dirección del enlace del pie");
   return { project, skipped };
 }

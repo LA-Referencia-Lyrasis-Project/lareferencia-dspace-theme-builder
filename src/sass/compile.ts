@@ -1,5 +1,7 @@
 import { Logger, compileString } from "sass";
-import { customCss, customSass, type BaseStyle, type ColorOverrides } from "../model/colors";
+import type { BaseStyle, ColorOverrides } from "../model/colors";
+import type { FontId } from "../model/fonts";
+import { customStyles } from "../model/styles";
 import { THEME_DIR, baseFiles, type Files } from "./files";
 
 const SCHEME = "theme:/";
@@ -13,10 +15,11 @@ export function resolve(files: Files, path: string): string | null {
   return null;
 }
 
-export function compileTheme(base: BaseStyle, colors: ColorOverrides): string {
+export function compileTheme(base: BaseStyle, colors: ColorOverrides, font: FontId | null = null): string {
   const files = baseFiles(base);
-  files.set(`${THEME_DIR}styles/_custom_sass.scss`, customSass(colors));
-  files.set(`${THEME_DIR}styles/_custom_css.scss`, customCss(colors));
+  const styles = customStyles(base, colors, font);
+  files.set(`${THEME_DIR}styles/_custom_sass.scss`, styles.sass);
+  files.set(`${THEME_DIR}styles/_custom_css.scss`, styles.css);
   const entry = `${THEME_DIR}styles/theme.scss`;
   const importer = {
     canonicalize(url: string) {

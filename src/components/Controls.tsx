@@ -1,9 +1,12 @@
 import { COLORS, HEX, effectiveColor, type BaseStyle, type ColorName } from "../model/colors";
 import { MIN_CONTRAST, contrastWarnings } from "../model/contrast";
 import type { Project } from "../model/project";
+import type { Lang } from "../model/texts";
 import { baseImages } from "../preview/assets";
 import { ImageInput } from "./ImageInput";
+import { FontControls } from "./FontControls";
 import { ColorInput } from "./inputs";
+import { TextControls } from "./TextControls";
 
 const BASES: { id: BaseStyle; label: string }[] = [
   { id: "lareferencia", label: "LA Referencia" },
@@ -11,9 +14,9 @@ const BASES: { id: BaseStyle; label: string }[] = [
 ];
 const ratioText = (n: number) => (Math.floor(n * 10) / 10).toLocaleString("es", { minimumFractionDigits: 1 });
 
-interface Props { project: Project; onChange: (update: (p: Project) => Project) => void }
+interface Props { project: Project; onChange: (update: (p: Project) => Project) => void; lang: Lang; onLang: (l: Lang) => void }
 
-export function Controls({ project, onChange }: Props) {
+export function Controls({ project, onChange, lang, onLang }: Props) {
   const { base, colors, logo, favicon } = project;
   const warnings = contrastWarnings(base, colors);
   const originals = baseImages(base);
@@ -50,6 +53,12 @@ export function Controls({ project, onChange }: Props) {
       <h2>Imágenes</h2>
       <ImageInput label="Logo" slot="logo" value={logo} original={originals.logo} onChange={(v) => onChange((p) => ({ ...p, logo: v }))} />
       <ImageInput label="Favicon (ícono de la pestaña)" slot="favicon" value={favicon} original={originals.favicon} onChange={(v) => onChange((p) => ({ ...p, favicon: v }))} />
+
+      <h2>Textos</h2>
+      <TextControls project={project} onChange={onChange} lang={lang} onLang={onLang} />
+
+      <h2>Tipografía</h2>
+      <FontControls project={project} onChange={onChange} />
 
       <h2>Colores</h2>
       {COLORS.filter((c) => !("advanced" in c)).map(color)}

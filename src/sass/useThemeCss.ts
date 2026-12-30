@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { BaseStyle, ColorOverrides } from "../model/colors";
+import type { FontId } from "../model/fonts";
 import type { CompileRequest, CompileResponse } from "./worker";
 
 export interface ThemeCss { css: string | null; /** Estilo base al que corresponde css. */ base: BaseStyle; ms: number | null; busy: boolean; error: string | null }
 
 /** Compila en un worker. Con una compilación en curso, solo se conserva el último pedido. */
-export function useThemeCss(base: BaseStyle, colors: ColorOverrides): ThemeCss {
+export function useThemeCss(base: BaseStyle, colors: ColorOverrides, font: FontId | null): ThemeCss {
   const [state, setState] = useState<ThemeCss>({ css: null, base, ms: null, busy: true, error: null });
   const worker = useRef<Worker | null>(null);
   const running = useRef(false);
@@ -31,11 +32,11 @@ export function useThemeCss(base: BaseStyle, colors: ColorOverrides): ThemeCss {
   }, []);
 
   useEffect(() => {
-    const request = { id: ++lastId.current, base, colors };
+    const request = { id: ++lastId.current, base, colors, font };
     setState((s) => ({ ...s, busy: true }));
     if (running.current) queued.current = request;
     else { worker.current?.postMessage(request); running.current = true; }
-  }, [base, colors]);
+  }, [base, colors, font]);
 
   return state;
 }

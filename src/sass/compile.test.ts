@@ -17,6 +17,12 @@ describe.each<BaseStyle>(["lareferencia", "dspace"])("theme %s", (base) => {
     }
   });
 
+  it("aplica la fuente elegida", () => {
+    const css = compileTheme(base, {}, "open-sans");
+    expect(variable(css, "--bs-font-sans-serif")).toMatch(/^"Open Sans Variable"/);
+    expect(css).toContain("assets/fonts/open-sans-latin-wght-normal.woff2");
+  });
+
   it("compila y aplica los colores en variables y en reglas", () => {
     expect(variable(compileTheme(base, {}), "--bs-primary")).toBe(COLORS[0].defaults[base]);
     const css = compileTheme(base, { "lareferencia-home-news-color": "#ffee00", primary: "#7a1f3d", highlight: "#ff8800", "footer-background-color": "#112233" });

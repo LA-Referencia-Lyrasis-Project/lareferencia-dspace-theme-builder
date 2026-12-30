@@ -2,7 +2,7 @@
 
 Aplicación web estática para personalizar el [theme de LA Referencia](https://github.com/LA-Referencia-Lyrasis-Project/lareferencia-dspace-theme) y ver el resultado antes de instalarlo. Todo ocurre en el navegador: no hay servidor ni cuentas.
 
-**En desarrollo.** Por ahora permite elegir el estilo base (LA Referencia o DSpace), cambiar el logo, el favicon y los colores (con aviso de contraste bajo) y ver el resultado en una imitación de la portada, en escritorio y móvil. El trabajo se guarda solo en el navegador (IndexedDB). **Descargar theme** genera un ZIP con el theme personalizado y **Abrir ZIP** lo vuelve a cargar para seguir editando.
+**En desarrollo.** Por ahora permite elegir el estilo base (LA Referencia o DSpace), cambiar el logo, el favicon, los textos en cuatro idiomas, el enlace del pie, la tipografía y los colores (con aviso de contraste bajo) y ver el resultado en una imitación de la portada, en escritorio y móvil. El trabajo se guarda solo en el navegador (IndexedDB). **Descargar theme** genera un ZIP con el theme personalizado y **Abrir ZIP** lo vuelve a cargar para seguir editando.
 
 ## Desarrollo
 
@@ -42,4 +42,4 @@ El script reemplaza los datos del sitio por otros ficticios antes de guardar.
 
 ## Licencia
 
-[AGPL-3.0](LICENSE). Los archivos de `vendor/` conservan sus licencias. El ZIP, los controles y la validación de imágenes provienen de `lareferencia-dspace-docker-yml-generator` (commit `0ede24a`).
+[AGPL-3.0](LICENSE). Los archivos de `vendor/` conservan sus licencias. Open Sans, Source Sans 3 y Noto Serif provienen de `@fontsource-variable` y tienen licencia OFL, que se copia al ZIP junto con la fuente. El ZIP, los controles y la validación de imágenes provienen de `lareferencia-dspace-docker-yml-generator` (commit `0ede24a`).

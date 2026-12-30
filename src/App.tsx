@@ -7,6 +7,7 @@ import { validColors } from "./model/colors";
 import { emptyProject, isEmpty, type Project } from "./model/project";
 import { useProject, type SaveState } from "./model/useProject";
 import { baseImages } from "./preview/assets";
+import type { Lang } from "./model/texts";
 import type { View } from "./preview/pages";
 import { useThemeCss } from "./sass/useThemeCss";
 
@@ -30,16 +31,17 @@ export function App() {
 interface EditorProps { project: Project; onChange: (update: (p: Project) => Project) => void; save: SaveState }
 
 function Editor({ project, onChange, save }: EditorProps) {
+  const [lang, setLang] = useState<Lang>("es");
   const [view, setView] = useState<View>("desktop");
   const colors = useMemo(() => validColors(project.colors), [project.colors]);
-  const { css, base: shown, ms, busy, error } = useThemeCss(project.base, colors);
+  const { css, base: shown, ms, busy, error } = useThemeCss(project.base, colors, project.font);
   const favicon = useObjectUrl(project.favicon);
   // Cambia al reemplazar todo el proyecto: limpia los mensajes de error de los controles.
   const [generation, setGeneration] = useState(0);
   const replace = (p: Project) => { onChange(() => p); setGeneration((n) => n + 1); };
 
   const startOver = () => {
-    if (window.confirm("Se borrarán el logo, el favicon y los colores que eligió. Si quiere conservarlos, descargue antes el theme. ¿Empezar de nuevo?")) replace(emptyProject());
+    if (window.confirm("Se borrará todo lo que personalizó. Si quiere conservarlos, descargue antes el theme. ¿Empezar de nuevo?")) replace(emptyProject());
   };
 
   return (
@@ -59,7 +61,7 @@ function Editor({ project, onChange, save }: EditorProps) {
         <p className="save-error" role="alert">El navegador no permite guardar los cambios: si cierra o recarga la página, se pierden. Suele pasar en ventanas privadas o cuando falta espacio.</p>
       )}
       <main className="editor">
-        <Controls key={generation} project={project} onChange={onChange} />
+        <Controls key={generation} project={project} onChange={onChange} lang={lang} onLang={setLang} />
         <section className="preview-pane" aria-label="Vista previa">
           <div className="view-bar">
             <div className="segmented" role="group" aria-label="Tamaño de pantalla">
@@ -69,7 +71,7 @@ function Editor({ project, onChange, save }: EditorProps) {
           </div>
           {error && <p className="error small" role="alert">{error}</p>}
           <div className="browser-tab"><img src={favicon ?? baseImages(project.base).favicon} alt="" width="16" height="16" /> Su repositorio</div>
-          {css === null ? <div className="preview" /> : <Preview base={shown} view={view} css={css} logo={project.logo} />}
+          {css === null ? <div className="preview" /> : <Preview base={shown} view={view} css={css} logo={project.logo} lang={lang} texts={project.texts} />}
         </section>
       </main>
     </>

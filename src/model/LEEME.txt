@@ -13,6 +13,9 @@ solo ZIP descargados del constructor oficial de LA Referencia.
 Copiar los archivos no alcanza: después de instalar hay que recompilar el
 frontend. La compilación puede usar hasta 4 GB de memoria.
 
+Si quiere usar otra fuente, el constructor explica cómo agregarla en
+"¿Quiere usar otra fuente?". Hágalo antes de instalar.
+
 
 DSPACE 10 TRADICIONAL
 

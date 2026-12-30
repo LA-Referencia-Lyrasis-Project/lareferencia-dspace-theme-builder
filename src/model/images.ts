@@ -9,7 +9,7 @@ export interface ThemeImage extends CheckedImage { data: Uint8Array }
 
 export const IMAGE_RULES: Record<ImageSlot, { label: string; kinds: ImageKind[]; max: number; square?: boolean; min?: number; hint: string }> = {
   logo: { label: "logo", kinds: ["svg", "png"], max: 512 * 1024, hint: "SVG o PNG, máx. 512 KB." },
-  favicon: { label: "favicon", kinds: ["png"], max: 512 * 1024, square: true, min: 48, hint: "PNG cuadrado, mín. 48×48 (ideal 512×512), máx. 512 KB." },
+  favicon: { label: "favicon", kinds: ["png"], max: 512 * 1024, square: true, min: 48, hint: "PNG cuadrado, mín. 48×48 (ideal 512×512), máx. 512 KB. Si le falta poco para ser cuadrado, se recorta." },
 };
 
 export const EXT: Record<ImageKind, string> = { png: "png", jpeg: "jpg", webp: "webp", svg: "svg" };
@@ -36,8 +36,15 @@ function svgSize(s: string): { width: number; height: number } {
   return width > 0 && height > 0 && Number.isFinite(width / height) ? { width, height } : { width: 0, height: 0 };
 }
 
-/** Revisa una imagen subida. Devuelve el tipo y las medidas o lanza Error con un mensaje para el usuario. */
-export function checkImage(b: Uint8Array, slot: ImageSlot): CheckedImage {
+/** Recorte centrado para una imagen casi cuadrada (hasta 5 % de diferencia). null si ya es cuadrada o es rectangular. */
+export function squareCrop(width: number, height: number): { x: number; y: number; size: number } | null {
+  const size = Math.min(width, height), long = Math.max(width, height);
+  if (size === long || (long - size) / long > 0.05) return null;
+  return { x: Math.floor((width - size) / 2), y: Math.floor((height - size) / 2), size };
+}
+
+/** Tipo y medidas, sin mirar la forma. Lanza Error con un mensaje para el usuario. */
+export function readImage(b: Uint8Array, slot: ImageSlot): CheckedImage {
   const rule = IMAGE_RULES[slot];
   if (b.length > rule.max) throw new Error(`Pesa ${Math.round(b.length / 1024)} KB; el máximo para ${rule.label} es ${rule.max / 1024} KB.`);
   const kind = detectImage(b);
@@ -57,6 +64,13 @@ export function checkImage(b: Uint8Array, slot: ImageSlot): CheckedImage {
     ({ width, height } = svgSize(s));
   }
   if (!width || !height) throw new Error("No se pudieron leer las medidas de la imagen.");
+  return { kind, width, height };
+}
+
+/** Todas las reglas: lo que pasa por aquí puede ir al theme. */
+export function checkImage(b: Uint8Array, slot: ImageSlot): CheckedImage {
+  const rule = IMAGE_RULES[slot];
+  const { kind, width, height } = readImage(b, slot);
   if (rule.square && width !== height) throw new Error(`Debe ser cuadrada (es ${width}×${height}).`);
   if (rule.min && Math.min(width, height) < rule.min) throw new Error(`Mínimo ${rule.min}×${rule.min} px (es ${width}×${height}).`);
   return { kind, width, height };

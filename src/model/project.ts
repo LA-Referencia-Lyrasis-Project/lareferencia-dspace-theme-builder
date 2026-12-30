@@ -1,25 +1,36 @@
-import { COLORS, HEX, type BaseStyle, type ColorOverrides } from "./colors";
+import { COLORS, HEX, validColors, type BaseStyle, type ColorOverrides } from "./colors";
+import { isFont, type FontId } from "./fonts";
 import { EXT, checkImage, type ImageKind, type ImageSlot, type ThemeImage } from "./images";
+import { isLink, validTexts, type TextOverrides } from "./texts";
 
 /** Todo lo que el usuario eligió. */
 export interface Project {
   base: BaseStyle;
   colors: ColorOverrides;
+  /** null: la del estilo base. */
+  font: FontId | null;
+  texts: TextOverrides;
+  /** null: la del estilo base. */
+  footerUrl: string | null;
   logo: ThemeImage | null;
   favicon: ThemeImage | null;
 }
 
-export const emptyProject = (): Project => ({ base: "lareferencia", colors: {}, logo: null, favicon: null });
+export const emptyProject = (): Project => ({ base: "lareferencia", colors: {}, font: null, texts: {}, footerUrl: null, logo: null, favicon: null });
 
 /** Nombre de la carpeta del theme: está fijo en su instalador y en las rutas de sus recursos. */
 export const THEME_FOLDER = "lareferencia-dspace-theme";
 export const PROJECT_FILE = "theme-project.json";
 export const PROJECT_FORMAT = "lareferencia-theme-project";
-export const PROJECT_VERSION = 1;
+/** 2: agrega font, texts y footerUrl. Los proyectos de la versión 1 se leen igual. */
+export const PROJECT_VERSION = 2;
 /** Ruta de la imagen dentro del theme. */
 export const imagePath = (slot: ImageSlot, kind: ImageKind) => slot === "logo" ? `assets/images/logo.${EXT[kind]}` : `assets/images/favicons/favicon.${EXT[kind]}`;
 
-export const isEmpty = (p: Project) => p.base === "lareferencia" && !Object.keys(p.colors).length && !p.logo && !p.favicon;
+export const isEmpty = (p: Project) => p.base === "lareferencia" && !Object.keys(p.colors).length && !p.font && !Object.keys(p.texts).length && p.footerUrl === null && !p.logo && !p.favicon;
+
+/** Sin lo que quedó a medio escribir. */
+export const validProject = (p: Project): Project => ({ ...p, colors: validColors(p.colors), texts: validTexts(p.texts), footerUrl: isLink(p.footerUrl) ? p.footerUrl : null });
 
 /** Reconstruye un proyecto leído de afuera (navegador o ZIP): conserva solo lo que pasa la validación. */
 export function parseProject(raw: unknown): Project {
@@ -36,6 +47,9 @@ export function parseProject(raw: unknown): Project {
       const v = Object.hasOwn(colors, name) ? colors[name] : undefined;
       return typeof v === "string" && HEX.test(v) ? [[name, v]] : [];
     })),
+    font: isFont(r.font) ? r.font : null,
+    texts: validTexts(r.texts),
+    footerUrl: isLink(r.footerUrl) ? r.footerUrl : null,
     logo: image("logo"),
     favicon: image("favicon"),
   };
