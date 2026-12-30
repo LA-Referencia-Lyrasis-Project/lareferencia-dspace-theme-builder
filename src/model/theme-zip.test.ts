@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { themeEntries } from "./exportTheme";
 import { readThemeZip } from "./importTheme";
 import { FONTS } from "./fonts";
+import { BASE_LOGO } from "./logoSize";
 import { FOOTER_URL } from "./texts";
 import { emptyProject, type Project } from "./project";
 import { openZip } from "./unzip";
@@ -52,6 +53,19 @@ describe("textos, enlace y tipografía", () => {
     expect(en).toEqual({ ...JSON.parse(readFileSync(`${VENDOR}/variants/dspace/assets/i18n/en.json5`, "utf8")), "lareferencia.home-news.title": 'A "B" \\' });
     expect(get(entries, `${T}assets/i18n/es.json5`)).toBe(readFileSync(`${VENDOR}/variants/dspace/assets/i18n/es.json5`, "utf8"));
   });
+  it("alto del logo", async () => {
+    for (const base of ["lareferencia", "dspace"] as const) {
+      const { width, height } = BASE_LOGO[base];
+      expect(readFileSync(`${VENDOR}/${base === "dspace" ? "variants/dspace/" : ""}custom/theme-config.ts`, "utf8")).toContain(`width: ${width},\n    height: ${height},`);
+    }
+    const css = async (p: Partial<Project>) => get(await themeEntries({ ...emptyProject(), ...p }, read), `${T}styles/_custom_css.scss`);
+    expect(await css({ logoHeight: 60 })).toMatch(/\n:root \{\n {2}--lareferencia-logo-height: 60px;\n\}\n$/);
+    // Un logo de 4:1 llega al ancho máximo a los 88 px.
+    expect(await css({ logoHeight: 120, logo: { ...logo, width: 200 } })).toContain("height: 88px");
+    expect(await css({ logoHeight: 1e9 })).toBe(await css({}));
+    const z = await readThemeZip(makeZip([{ name: "theme-project.json", data: text('{"format":"lareferencia-theme-project","version":3,"base":"dspace","logoHeight":"60px;"}') }]));
+    expect(z).toEqual({ project: { ...emptyProject(), base: "dspace" }, skipped: ["tamaño del logo"] });
+  });
   it("enlace del pie", async () => {
     expect(readFileSync(`${VENDOR}/custom/theme-config.ts`, "utf8")).toContain(`url: '${FOOTER_URL}'`);
     const config = async (footerUrl: string) => get(await themeEntries({ ...emptyProject(), footerUrl }, read), `${T}custom/theme-config.ts`);
@@ -90,7 +104,7 @@ describe("abrir", () => {
 
   it("recupera lo exportado", async () => {
     const p: Project = {
-      base: "lareferencia", colors: { primary: "#7a1f3d" }, font: "noto-serif", footerUrl: "/info", logo, favicon: null,
+      base: "lareferencia", colors: { primary: "#7a1f3d" }, font: "noto-serif", footerUrl: "/info", logo, logoHeight: 60, favicon: null,
       texts: { es: { "lareferencia.home-news.title": 'Repositorio "Ñandú" {{x}} </p>' }, "pt-BR": { "lareferencia.footer.link-text": "Início" } },
     };
     expect(await readThemeZip(makeZip(await themeEntries(p, read)))).toEqual({ project: p, skipped: [] });
@@ -122,7 +136,7 @@ describe("abrir", () => {
     await fails(makeZip([{ name: "a", data: text("x") }]), /falta/);
     await fails(makeZip([{ name: "theme-project.json", data: text("{") }]), /dañado/);
     await fails(makeZip([{ name: "theme-project.json", data: text("null") }]), /no es de este sitio/);
-    await fails(makeZip([json({ version: 3 })]), /más nueva/);
+    await fails(makeZip([json({ version: 4 })]), /más nueva/);
     await fails(makeZip([json({ base: "x" })]), /desconocido/);
     await fails(makeZip([json({}), json({})]), /dañado/);
     await fails(makeZip([{ name: "theme-project.json", data: new Uint8Array(65 * 1024) }]), /tamaño/);

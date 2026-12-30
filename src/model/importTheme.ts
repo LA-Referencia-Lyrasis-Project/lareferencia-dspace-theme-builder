@@ -43,5 +43,6 @@ export async function readThemeZip(bytes: Uint8Array): Promise<Opened> {
   }
   if (raw.font != null && !project.font) skipped.push("tipografía");
   if (raw.footerUrl != null && !project.footerUrl) skipped.push("dirección del enlace del pie");
+  if (raw.logoHeight != null && project.logoHeight === null) skipped.push("tamaño del logo");
   return { project, skipped };
 }

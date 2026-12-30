@@ -188,7 +188,7 @@ li.breadcrumb-item.active[_ngcontent-dspace-angular-c5667486] { color: var(--ds-
 }
 [_nghost-dspace-angular-c2925417693] #main-site-header[_ngcontent-dspace-angular-c2925417693] { background-color: var(--ds-header-bg); }
 [_nghost-dspace-angular-c2925417693] #main-site-header-container[_ngcontent-dspace-angular-c2925417693] { min-height: var(--ds-header-height); }
-[_nghost-dspace-angular-c2925417693] img#header-logo[_ngcontent-dspace-angular-c2925417693] { --logo-fit-width: calc((var(--ds-header-height) - 1rem) * var(--logo-ratio)); width: min(11rem,37vw,var(--logo-fit-width)); height: auto; }
+[_nghost-dspace-angular-c2925417693] img#header-logo[_ngcontent-dspace-angular-c2925417693] { --logo-default-height: min(var(--ds-header-height) - 1rem, 11rem / var(--logo-ratio)); --logo-fit-width: calc(var(--lareferencia-logo-height, var(--logo-default-height)) * var(--logo-ratio)); width: min(22rem,37vw,var(--logo-fit-width)); height: auto; }
 @media (min-width: 768px) and (max-width: 991.98px) {
   [_nghost-dspace-angular-c2925417693] img#header-logo[_ngcontent-dspace-angular-c2925417693] { width: min(8rem,var(--logo-fit-width)); }
 }

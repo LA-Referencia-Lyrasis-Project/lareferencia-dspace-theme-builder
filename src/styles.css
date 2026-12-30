@@ -90,6 +90,9 @@ main.editor { max-width: none; display: grid; grid-template-columns: 340px minma
 .help li { margin-bottom: 8px; }
 .help pre { color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; padding: 8px; overflow-x: auto; background: var(--soft); border-radius: 4px; }
 .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.range { display: flex; align-items: center; gap: 10px; }
+.range input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.range span { min-width: 48px; text-align: right; }
 .input .field-error { color: var(--err); }
 .input .field-warning { color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 4px 8px; }
 .tag.warn-tag { background: var(--warn-soft); color: var(--warn); margin-left: 8px; }

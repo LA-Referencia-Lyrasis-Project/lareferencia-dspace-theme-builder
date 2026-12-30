@@ -2,6 +2,13 @@
   --ds-header-navbar-border-bottom-color: #{$highlight};
   --ds-header-navbar-border-bottom-height: 5px;
   --ds-header-height: 4rem;
+
+  // The header grows when --lareferencia-logo-height (_custom_css.scss) does not fit in it.
+  // On small screens it has no fixed height and grows on its own.
+  @include media-breakpoint-up(md) {
+    --ds-header-height: max(4rem, var(--lareferencia-logo-height, 0px) + 1rem);
+  }
+
   --ds-theme-footer-bg: #{$footer-background-color};
   --lareferencia-home-news-color: #eaf5f3;
 }

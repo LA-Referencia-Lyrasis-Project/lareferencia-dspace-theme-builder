@@ -3,6 +3,7 @@ import sources from "../../vendor/sources.json";
 import type { BaseStyle } from "./colors";
 import { effectiveFont } from "./fonts";
 import { fontUrls } from "./fontUrls";
+import { logoHeightCss } from "./logoSize";
 import { PROJECT_FILE, PROJECT_FORMAT, PROJECT_VERSION, THEME_FOLDER, imagePath, validProject, type Project } from "./project";
 import readme from "./LEEME.txt?raw";
 import { customStyles } from "./styles";
@@ -47,7 +48,7 @@ export async function themeEntries(edited: Project, readBinary: ReadBinary = dow
 
   const styles = customStyles(base, colors, font);
   text.set("styles/_custom_sass.scss", text.get("styles/_custom_sass.scss")! + styles.sass);
-  text.set("styles/_custom_css.scss", text.get("styles/_custom_css.scss")! + styles.css);
+  text.set("styles/_custom_css.scss", text.get("styles/_custom_css.scss")! + styles.css + logoHeightCss(project));
 
   const added = effectiveFont(base, font);
   for (const [, file] of styles.css.matchAll(/assets\/fonts\/([\w.-]+\.woff2)/g)) {
@@ -86,7 +87,7 @@ export async function themeEntries(edited: Project, readBinary: ReadBinary = dow
 
   const file = {
     format: PROJECT_FORMAT, version: PROJECT_VERSION, dspace: "10", themeCommit: sources["lareferencia-dspace-theme"].commit,
-    base, colors, font, texts, footerUrl, logo: logo?.kind ?? null, favicon: favicon?.kind ?? null,
+    base, colors, font, texts, footerUrl, logo: logo?.kind ?? null, logoHeight: project.logoHeight, favicon: favicon?.kind ?? null,
   };
   return [
     { name: "LEEME.txt", data: enc.encode(readme) },

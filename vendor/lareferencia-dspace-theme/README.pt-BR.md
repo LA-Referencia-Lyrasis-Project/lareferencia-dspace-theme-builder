@@ -71,7 +71,7 @@ Substitua o [`favicon.ico`](assets/images/favicons/favicon.ico) em `assets/image
 
 ### Logo
 
-Substitua o [`logo.png`](assets/images/logo.png) em `assets/images/`. Em [`theme-config.ts`](custom/theme-config.ts), ajuste `logo.width` e `logo.height` às dimensões originais da imagem. Se mudar o nome ou o formato do arquivo, atualize `logo.src` no mesmo arquivo. Defina o texto alternativo com a chave `lareferencia.header.logo-alt` dos catálogos de idioma. Para alterar o tamanho exibido, edite a regra `#header-logo` em [`header.component.scss`](app/header/header.component.scss).
+Substitua o [`logo.png`](assets/images/logo.png) em `assets/images/`. Em [`theme-config.ts`](custom/theme-config.ts), ajuste `logo.width` e `logo.height` às dimensões originais da imagem. Se mudar o nome ou o formato do arquivo, atualize `logo.src` no mesmo arquivo. Defina o texto alternativo com a chave `lareferencia.header.logo-alt` dos catálogos de idioma. Para alterar o tamanho exibido, defina a altura com `--lareferencia-logo-height` em [`_custom_css.scss`](styles/_custom_css.scss), por exemplo `72px`. A largura segue as proporções da imagem, até um limite, e o cabeçalho cresce se o logo não couber.
 
 ### Link do rodapé
 

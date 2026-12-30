@@ -51,6 +51,19 @@ export function TextInput({ value, onChange, lang, maxLength, ...field }: ValueP
   );
 }
 
+export function RangeInput({ value, onChange, min, max, unit, ...field }: FieldProps & { value: number; onChange: (v: number) => void; min: number; max: number; unit: string }) {
+  return (
+    <Field {...field}>
+      {(p) => (
+        <div className="range">
+          <input {...p} type="range" min={min} max={max} value={value} aria-valuetext={`${value} ${unit}`} onChange={(e) => onChange(e.target.valueAsNumber)} />
+          <span className="small" aria-hidden="true">{value} {unit}</span>
+        </div>
+      )}
+    </Field>
+  );
+}
+
 export function SelectInput({ value, onChange, options, ...field }: ValueProps & { options: { value: string; label: string }[] }) {
   return (
     <Field {...field}>

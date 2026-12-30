@@ -4,6 +4,7 @@ import { ProjectFile } from "./components/ProjectFile";
 import { useObjectUrl } from "./components/ImageInput";
 import { Preview } from "./components/Preview";
 import { validColors } from "./model/colors";
+import { chosenLogoHeight } from "./model/logoSize";
 import { emptyProject, isEmpty, type Project } from "./model/project";
 import { useProject, type SaveState } from "./model/useProject";
 import { baseImages } from "./preview/assets";
@@ -71,7 +72,7 @@ function Editor({ project, onChange, save }: EditorProps) {
           </div>
           {error && <p className="error small" role="alert">{error}</p>}
           <div className="browser-tab"><img src={favicon ?? baseImages(project.base).favicon} alt="" width="16" height="16" /> Su repositorio</div>
-          {css === null ? <div className="preview" /> : <Preview base={shown} view={view} css={css} logo={project.logo} lang={lang} texts={project.texts} />}
+          {css === null ? <div className="preview" /> : <Preview base={shown} view={view} css={css} logo={project.logo} logoHeight={chosenLogoHeight(project)} lang={lang} texts={project.texts} />}
         </section>
       </main>
     </>

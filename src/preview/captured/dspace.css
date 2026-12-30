@@ -188,7 +188,10 @@ li.breadcrumb-item.active[_ngcontent-dspace-angular-c5667486] { color: var(--ds-
 }
 [_nghost-dspace-angular-c2925417693] #main-site-header[_ngcontent-dspace-angular-c2925417693] { background-color: var(--ds-header-bg); }
 [_nghost-dspace-angular-c2925417693] #main-site-header-container[_ngcontent-dspace-angular-c2925417693] { min-height: var(--ds-header-height); }
-[_nghost-dspace-angular-c2925417693] img#header-logo[_ngcontent-dspace-angular-c2925417693] { height: var(--ds-header-logo-height); width: auto; max-width: 45vw; object-fit: contain; object-position: left center; }
+[_nghost-dspace-angular-c2925417693] img#header-logo[_ngcontent-dspace-angular-c2925417693] { height: var(--lareferencia-logo-height, var(--ds-header-logo-height)); width: auto; max-width: 45vw; object-fit: contain; object-position: left center; }
+@media (min-width: 768px) and (max-width: 991.98px) {
+  [_nghost-dspace-angular-c2925417693] img#header-logo[_ngcontent-dspace-angular-c2925417693] { max-width: 12rem; }
+}
 [_nghost-dspace-angular-c2925417693] button#navbar-toggler[_ngcontent-dspace-angular-c2925417693] { color: var(--ds-header-icon-color); }
 [_nghost-dspace-angular-c2925417693] button#navbar-toggler[_ngcontent-dspace-angular-c2925417693]:hover, [_nghost-dspace-angular-c2925417693] button#navbar-toggler[_ngcontent-dspace-angular-c2925417693]:focus { color: var(--ds-header-icon-color-hover); }
 .ellipsis-y-1[_ngcontent-dspace-angular-c2426259484] { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }

@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BaseStyle } from "../model/colors";
 import type { ThemeImage } from "../model/images";
+import { LOGO_HEIGHT_VARIABLE } from "../model/logoSize";
 import { effectiveText, type Lang, type TextKey, type TextOverrides } from "../model/texts";
 import { withFonts, withImages } from "../preview/assets";
 import { useObjectUrl } from "./ImageInput";
 import { VIEW_WIDTH, loadPage, type Page, type View } from "../preview/pages";
 
-interface Props { base: BaseStyle; view: View; css: string; logo: ThemeImage | null; lang: Lang; texts: TextOverrides }
+interface Props { base: BaseStyle; view: View; css: string; logo: ThemeImage | null; logoHeight: number | null; lang: Lang; texts: TextOverrides }
 
 /**
  * Portada capturada de un DSpace real, con el CSS recién compilado.
  * La CSP bloquea los estilos en línea: las hojas se construyen y los atributos style se aplican por código.
  */
-export function Preview({ base, view, css, logo, lang, texts }: Props) {
+export function Preview({ base, view, css, logo, logoHeight, lang, texts }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [page, setPage] = useState<Page | null>(null);
@@ -58,6 +59,13 @@ export function Preview({ base, view, css, logo, lang, texts }: Props) {
       return sheet;
     });
   }, [doc, css, page, base]);
+
+  useEffect(() => {
+    // En el theme va en _custom_css.scss. Aquí se aplica directo, para que el cambio se vea sin recompilar.
+    const style = doc?.documentElement.style;
+    if (logoHeight === null) style?.removeProperty(LOGO_HEIGHT_VARIABLE);
+    else style?.setProperty(LOGO_HEIGHT_VARIABLE, `${logoHeight}px`);
+  }, [doc, logoHeight]);
 
   const logoUrl = useObjectUrl(logo);
   useEffect(() => {

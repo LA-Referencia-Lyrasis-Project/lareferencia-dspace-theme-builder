@@ -2,9 +2,11 @@
 
 :root {
 
+  // The header grows when --lareferencia-logo-height (_custom_css.scss) does not fit in it.
+  // On small screens it has no fixed height and grows on its own.
   @include media-breakpoint-up(md) {
     --ds-header-logo-height: 40px;
-    --ds-header-height: 80px;
+    --ds-header-height: max(80px, var(--lareferencia-logo-height, 0px) + 1rem);
   }
   @include media-breakpoint-down(sm) {
     --ds-header-logo-height: 50px;

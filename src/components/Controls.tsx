@@ -1,11 +1,12 @@
 import { COLORS, HEX, effectiveColor, type BaseStyle, type ColorName } from "../model/colors";
 import { MIN_CONTRAST, contrastWarnings } from "../model/contrast";
+import { LOGO_MIN, chosenLogoHeight, defaultLogoHeight, maxLogoHeight } from "../model/logoSize";
 import type { Project } from "../model/project";
 import type { Lang } from "../model/texts";
 import { baseImages } from "../preview/assets";
 import { ImageInput } from "./ImageInput";
 import { FontControls } from "./FontControls";
-import { ColorInput } from "./inputs";
+import { ColorInput, RangeInput } from "./inputs";
 import { TextControls } from "./TextControls";
 
 const BASES: { id: BaseStyle; label: string }[] = [
@@ -20,6 +21,8 @@ export function Controls({ project, onChange, lang, onLang }: Props) {
   const { base, colors, logo, favicon } = project;
   const warnings = contrastWarnings(base, colors);
   const originals = baseImages(base);
+  const logoHeight = chosenLogoHeight(project);
+  const setLogoHeight = (v: number | null) => onChange((p) => ({ ...p, logoHeight: v }));
 
   const setColor = (name: ColorName, value: string | undefined) => onChange((p) => {
     const next = { ...p.colors };
@@ -52,6 +55,9 @@ export function Controls({ project, onChange, lang, onLang }: Props) {
 
       <h2>Imágenes</h2>
       <ImageInput label="Logo" slot="logo" value={logo} original={originals.logo} onChange={(v) => onChange((p) => ({ ...p, logo: v }))} />
+      <RangeInput label="Alto del logo" unit="px" min={LOGO_MIN} max={maxLogoHeight(project)} value={logoHeight ?? defaultLogoHeight(project)}
+        hint="El encabezado crece si hace falta. En pantallas chicas, un logo ancho se ve más bajo."
+        onChange={setLogoHeight} onReset={logoHeight === null ? undefined : () => setLogoHeight(null)} />
       <ImageInput label="Favicon (ícono de la pestaña)" slot="favicon" value={favicon} original={originals.favicon} onChange={(v) => onChange((p) => ({ ...p, favicon: v }))} />
 
       <h2>Textos</h2>

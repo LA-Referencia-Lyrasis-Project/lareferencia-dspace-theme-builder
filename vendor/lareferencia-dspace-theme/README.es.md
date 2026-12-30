@@ -71,7 +71,7 @@ Reemplaza [`favicon.ico`](assets/images/favicons/favicon.ico) en `assets/images/
 
 ### Logotipo
 
-Reemplaza [`logo.png`](assets/images/logo.png) en `assets/images/`. En [`theme-config.ts`](custom/theme-config.ts), ajusta `logo.width` y `logo.height` a las dimensiones originales de la imagen. Si cambias el nombre o el formato del archivo, actualiza `logo.src` en ese mismo archivo. Define el texto alternativo con la clave `lareferencia.header.logo-alt` de los catálogos de idioma. Para cambiar el tamaño que se muestra en pantalla, edita la regla `#header-logo` en [`header.component.scss`](app/header/header.component.scss).
+Reemplaza [`logo.png`](assets/images/logo.png) en `assets/images/`. En [`theme-config.ts`](custom/theme-config.ts), ajusta `logo.width` y `logo.height` a las dimensiones originales de la imagen. Si cambias el nombre o el formato del archivo, actualiza `logo.src` en ese mismo archivo. Define el texto alternativo con la clave `lareferencia.header.logo-alt` de los catálogos de idioma. Para cambiar el tamaño que se muestra en pantalla, define su alto con `--lareferencia-logo-height` en [`_custom_css.scss`](styles/_custom_css.scss), por ejemplo `72px`. El ancho sigue las proporciones de la imagen, hasta un límite, y el encabezado crece si el logotipo no entra.
 
 ### Enlace del pie de página
 

@@ -71,7 +71,7 @@ Replace [`favicon.ico`](assets/images/favicons/favicon.ico) in `assets/images/fa
 
 ### Logo
 
-Replace [`logo.png`](assets/images/logo.png) in `assets/images/`. In [`theme-config.ts`](custom/theme-config.ts), set `logo.width` and `logo.height` to the image's intrinsic dimensions. If you change the filename or format, update `logo.src` in the same file. Set the alternative text with the `lareferencia.header.logo-alt` key in the language catalogs. To change the displayed size, edit the `#header-logo` rule in [`header.component.scss`](app/header/header.component.scss).
+Replace [`logo.png`](assets/images/logo.png) in `assets/images/`. In [`theme-config.ts`](custom/theme-config.ts), set `logo.width` and `logo.height` to the image's intrinsic dimensions. If you change the filename or format, update `logo.src` in the same file. Set the alternative text with the `lareferencia.header.logo-alt` key in the language catalogs. To change the displayed size, set its height with `--lareferencia-logo-height` in [`_custom_css.scss`](styles/_custom_css.scss), for example `72px`. The width follows the image's proportions, up to a limit, and the header grows if the logo does not fit.
 
 ### Footer link
 

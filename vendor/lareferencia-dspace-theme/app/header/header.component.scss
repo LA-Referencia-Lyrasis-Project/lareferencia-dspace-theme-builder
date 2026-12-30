@@ -14,9 +14,11 @@
   }
 
   img#header-logo {
-    // Limit the height to the header by deriving the maximum width from the logo's aspect ratio
-    --logo-fit-width: calc((var(--ds-header-height) - 1rem) * var(--logo-ratio));
-    width: min(11rem, 37vw, var(--logo-fit-width));
+    // Without --lareferencia-logo-height, the logo fits in the header and is at most 11rem wide.
+    // The width is derived from the height and the logo's aspect ratio, so the image is never distorted.
+    --logo-default-height: min(var(--ds-header-height) - 1rem, 11rem / var(--logo-ratio));
+    --logo-fit-width: calc(var(--lareferencia-logo-height, var(--logo-default-height)) * var(--logo-ratio));
+    width: min(22rem, 37vw, var(--logo-fit-width));
     height: auto;
 
     @include media-breakpoint-only(md) {
