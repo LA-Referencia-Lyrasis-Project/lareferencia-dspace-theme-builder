@@ -22,8 +22,8 @@ export const COLORS = [
   { name: "footer-background-color", label: "Pie de página", hint: "Fondo del pie de página.", defaults: { lareferencia: "#43515f", dspace: "primary" }, target: "sass" },
   { name: "lareferencia-home-news-color", label: "Texto del banner", hint: "Título y subtítulo de la portada.", defaults: { lareferencia: "#eaf5f3", dspace: "#ffffff" }, target: "css", advanced: true },
   { name: "info", label: "Etiquetas de tipo", hint: "Etiqueta con el tipo de cada ítem.", defaults: { lareferencia: "#1e6f90", dspace: "#1e6f90" }, target: "sass", advanced: true },
-  { name: "success", label: "Éxito", hint: "Mensajes de éxito y etiqueta de acceso abierto. No aparece en esta portada.", defaults: { lareferencia: "#148c72", dspace: "#92c642" }, target: "sass", advanced: true },
-  { name: "ds-breadcrumb-link-color", label: "Ruta de navegación", hint: "Enlaces de la ruta en las páginas internas. No aparece en esta portada.", defaults: { lareferencia: "link-color", dspace: "#154e66" }, target: "sass", advanced: true },
+  { name: "success", label: "Éxito", hint: "Mensajes de éxito y etiqueta de acceso abierto. No aparece en la vista previa.", defaults: { lareferencia: "#148c72", dspace: "#92c642" }, target: "sass", advanced: true },
+  { name: "ds-breadcrumb-link-color", label: "Ruta de navegación", hint: "Enlaces de la ruta en las páginas internas, por ejemplo en Búsqueda.", defaults: { lareferencia: "link-color", dspace: "#154e66" }, target: "sass", advanced: true },
 ] as const satisfies readonly ColorDef[];
 
 export type ColorName = (typeof COLORS)[number]["name"];

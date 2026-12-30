@@ -5,15 +5,15 @@ import { LOGO_HEIGHT_VARIABLE } from "../model/logoSize";
 import { effectiveText, type Lang, type TextKey, type TextOverrides } from "../model/texts";
 import { withFonts, withImages } from "../preview/assets";
 import { useObjectUrl } from "./ImageInput";
-import { VIEW_WIDTH, loadPage, type Page, type View } from "../preview/pages";
+import { VIEW_WIDTH, loadPage, type Page, type PageName, type View } from "../preview/pages";
 
-interface Props { base: BaseStyle; view: View; css: string; logo: ThemeImage | null; logoHeight: number | null; lang: Lang; texts: TextOverrides }
+interface Props { base: BaseStyle; name: PageName; view: View; css: string; logo: ThemeImage | null; logoHeight: number | null; lang: Lang; texts: TextOverrides }
 
 /**
- * Portada capturada de un DSpace real, con el CSS recién compilado.
+ * Página capturada de un DSpace real, con el CSS recién compilado.
  * La CSP bloquea los estilos en línea: las hojas se construyen y los atributos style se aplican por código.
  */
-export function Preview({ base, view, css, logo, logoHeight, lang, texts }: Props) {
+export function Preview({ base, name, view, css, logo, logoHeight, lang, texts }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [page, setPage] = useState<Page | null>(null);
@@ -24,9 +24,9 @@ export function Preview({ base, view, css, logo, logoHeight, lang, texts }: Prop
 
   useEffect(() => {
     let current = true;
-    loadPage(base, view).then((p) => { if (current) { setPage(p); setError(false); } }, () => { if (current) setError(true); });
+    loadPage(base, name, view).then((p) => { if (current) { setPage(p); setError(false); } }, () => { if (current) setError(true); });
     return () => { current = false; };
-  }, [base, view]);
+  }, [base, name, view]);
 
   useEffect(() => {
     const observer = new ResizeObserver(([e]) => setSize({ width: e.contentRect.width, height: e.contentRect.height }));
@@ -103,7 +103,7 @@ export function Preview({ base, view, css, logo, logoHeight, lang, texts }: Prop
       {error && <p className="error" role="alert">No se pudo cargar la vista previa. Recargue la página.</p>}
       {srcDoc && (
         // allow-same-origin permite acceder al documento; sin allow-scripts, el iframe no ejecuta código.
-        <iframe ref={frame} title="Vista previa de la portada" sandbox="allow-same-origin" srcDoc={srcDoc} onLoad={onLoad}
+        <iframe ref={frame} title="Vista previa del sitio" sandbox="allow-same-origin" srcDoc={srcDoc} onLoad={onLoad}
           style={{ width, height: size.height / scale, transform: `scale(${scale})`, marginLeft: Math.max(0, (size.width - width) / 2), visibility: doc ? "visible" : "hidden" }} />
       )}
     </div>

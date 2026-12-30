@@ -27,7 +27,7 @@ const LIBS = {
 };
 
 for (const name of ["dspace-angular", "lareferencia-dspace-theme"]) rmSync(join(vendor, name), { recursive: true, force: true });
-archive(values.dspace, join(vendor, "dspace-angular"), "src/styles", "LICENSE");
+archive(values.dspace, join(vendor, "dspace-angular"), "src/styles", "src/assets/images/dspace-logo.svg", "LICENSE");
 archive(values.theme, join(vendor, "lareferencia-dspace-theme"), ".", ":(exclude)docs");
 
 const libs = {};

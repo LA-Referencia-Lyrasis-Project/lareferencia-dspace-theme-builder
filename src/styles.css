@@ -101,7 +101,8 @@ main.editor { max-width: none; display: grid; grid-template-columns: 340px minma
 .segmented { display: inline-flex; }
 .segmented button { background: var(--card); color: var(--accent); padding: 4px 12px; font-size: 13px; border-radius: 0; }
 .segmented button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
-.segmented button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: 0; }
+.segmented button + button { border-left: 0; }
+.segmented button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
 .segmented button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
 .app-status { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 .project-file { display: flex; gap: 8px; }

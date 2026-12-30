@@ -9,7 +9,7 @@ import { emptyProject, isEmpty, type Project } from "./model/project";
 import { useProject, type SaveState } from "./model/useProject";
 import { baseImages } from "./preview/assets";
 import type { Lang } from "./model/texts";
-import type { View } from "./preview/pages";
+import { PAGES, type PageName, type View } from "./preview/pages";
 import { useThemeCss } from "./sass/useThemeCss";
 
 const VIEWS: { id: View; label: string }[] = [
@@ -34,6 +34,7 @@ interface EditorProps { project: Project; onChange: (update: (p: Project) => Pro
 function Editor({ project, onChange, save }: EditorProps) {
   const [lang, setLang] = useState<Lang>("es");
   const [view, setView] = useState<View>("desktop");
+  const [page, setPage] = useState<PageName>("home");
   const colors = useMemo(() => validColors(project.colors), [project.colors]);
   const { css, base: shown, ms, busy, error } = useThemeCss(project.base, colors, project.font);
   const favicon = useObjectUrl(project.favicon);
@@ -65,14 +66,17 @@ function Editor({ project, onChange, save }: EditorProps) {
         <Controls key={generation} project={project} onChange={onChange} lang={lang} onLang={setLang} />
         <section className="preview-pane" aria-label="Vista previa">
           <div className="view-bar">
+            <div className="segmented" role="group" aria-label="Página">
+              {PAGES.map((p) => <button key={p.id} type="button" aria-pressed={page === p.id} onClick={() => setPage(p.id)}>{p.label}</button>)}
+            </div>
             <div className="segmented" role="group" aria-label="Tamaño de pantalla">
               {VIEWS.map((v) => <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setView(v.id)}>{v.label}</button>)}
             </div>
-            <span className="muted small">Imitación con datos ficticios. Su sitio mostrará su propio contenido.</span>
+            <span className="muted small">Imitación con datos ficticios. Su sitio mostrará su propio contenido.{page === "login" && " El logo del formulario de ingreso es el de DSpace: no cambia con el suyo."}</span>
           </div>
           {error && <p className="error small" role="alert">{error}</p>}
           <div className="browser-tab"><img src={favicon ?? baseImages(project.base).favicon} alt="" width="16" height="16" /> Su repositorio</div>
-          {css === null ? <div className="preview" /> : <Preview base={shown} view={view} css={css} logo={project.logo} logoHeight={chosenLogoHeight(project)} lang={lang} texts={project.texts} />}
+          {css === null ? <div className="preview" /> : <Preview base={shown} name={page} view={view} css={css} logo={project.logo} logoHeight={chosenLogoHeight(project)} lang={lang} texts={project.texts} />}
         </section>
       </main>
     </>
