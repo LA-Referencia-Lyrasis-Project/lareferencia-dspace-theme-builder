@@ -1,0 +1,2 @@
+# Fines de línea LF siempre (el build corre en Linux), aunque se clone en Windows.
+* text=auto eol=lf

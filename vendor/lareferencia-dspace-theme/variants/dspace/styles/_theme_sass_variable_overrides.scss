@@ -1,0 +1,79 @@
+// DSpace works with CSS variables for its own components, and has a mapping of all bootstrap Sass
+// variables to CSS equivalents (see src/styles/_bootstrap_variables_mapping.scss). However Bootstrap
+// still uses Sass variables internally. So if you want to override Bootstrap (or other sass
+// variables) you can do so here. Their CSS counterparts will include the changes you make here.
+
+// When this file is going to be compiled, internal Bootstrap variables won't have been declared yet,
+// therefore if you want to use any Bootstrap variable you also need to declare it here.
+
+// Values use '!default' so that _custom_sass.scss, which is loaded first, takes precedence.
+
+
+/*** FONT FAMILIES ***/
+
+$font-family-sans-serif: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !default;
+
+
+/*** SEMANTIC COLOR SCHEME ***/
+
+// Gray scale (uncomment the variables that you want to override or that you need to use in this file)
+//$white:    #fff;
+//$gray-100: #f8f9fa;
+//$gray-200: #e9ecef;
+//$gray-300: #dee2e6;
+//$gray-400: #ced4da;
+//$gray-500: #adb5bd;
+//$gray-600: #6c757d;
+//$gray-700: #495057;
+//$gray-800: #343a40;
+//$gray-900: #212529;
+//$black:    #000;
+
+// Other colors (uncomment the variables that you want to override or that you need to use in this file)
+//$blue:    #007bff !default;
+//$indigo:  #6610f2 !default;
+//$purple:  #6f42c1 !default;
+//$pink:    #e83e8c !default;
+//$red:     #dc3545 !default;
+//$orange:  #fd7e14 !default;
+//$yellow:  #ffc107 !default;
+//$green:   #28a745 !default;
+//$teal:    #20c997 !default;
+//$cyan:    #17a2b8 !default;
+
+// Override semantic colors here
+$primary:   #43515f !default;  // Gray
+$secondary: #495057 !default;  // As Bootstrap $gray-700
+$success:   #92c642 !default;  // Lime
+$info:      #1e6f90 !default;  // Light blue
+$warning:   #ec9433 !default;  // Orange
+$danger:    #cf4444 !default;  // Red
+$light:     #f8f9fa !default;  // As Bootstrap $gray-100
+$dark:      #43515f !default;  // Dark blue
+
+/*** OTHER BOOTSTRAP VARIABLES ***/
+
+$min-contrast-ratio: 2.06 !default;
+
+$body-color: #343a40 !default;       // As Bootstrap $gray-800
+
+$link-color: #1e6f90 !default;       // Blue green, as DSpace $info
+$link-decoration: none !default;
+$link-hover-color: darken($link-color, 15%) !default;
+$link-hover-decoration: underline !default;
+
+$table-accent-bg: #f8f9fa !default;  // As Bootstrap $gray-100
+$table-hover-bg: #ced4da !default;   // As Bootstrap $gray-400
+
+$navbar-dark-color: #fff !default;
+
+
+/*** CUSTOM DSPACE VARIABLES ***/
+
+$ds-home-news-link-color: #D2FC93 !default;
+$highlight: #92c642 !default;
+$ds-header-navbar-border-bottom-color: $highlight !default;
+$footer-background-color: $primary !default;
+
+$ds-breadcrumb-link-color: #154E66 !default;
+$ds-breadcrumb-link-active-color: #040D11 !default;

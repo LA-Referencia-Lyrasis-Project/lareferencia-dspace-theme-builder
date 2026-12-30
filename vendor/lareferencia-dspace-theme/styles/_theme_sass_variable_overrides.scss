@@ -1,0 +1,38 @@
+// EN — LA Referencia theme overrides for Bootstrap and DSpace.
+// ES — Ajustes del tema de LA Referencia para Bootstrap y DSpace.
+// PT — Ajustes do tema da LA Referencia para Bootstrap e DSpace.
+$primary: #3a5182 !default;
+$secondary: #04799c !default;
+$highlight: #04bab8 !default;
+$success: #148c72 !default;
+$info: #1e6f90 !default;
+$link-color: #205081 !default;
+$ds-breadcrumb-link-color: $link-color !default;
+$footer-background-color: #43515f !default;
+
+// EN — The commented declarations show the defaults this theme inherits.
+//      Uncomment and edit any declaration to override it.
+// ES — Las declaraciones comentadas muestran los valores predeterminados que hereda este tema.
+//      Descomenta y edita cualquier declaración para personalizarla.
+// PT — As declarações comentadas mostram os valores padrão que este tema herda.
+//      Descomente e edite qualquer declaração para personalizá-la.
+
+
+// $font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+//   "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji",
+//   "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+// $gray-700: #495057;
+// $gray-100: #f8f9fa;
+// $blue: #0d6efd;
+// $green: #198754;
+// $cyan: #0dcaf0;
+// $yellow: #ffc107;
+// $red: #dc3545;
+
+// EN — DSpace sets these semantic colors independently of the Bootstrap palette.
+// ES — DSpace define estos colores semánticos de forma independiente de la paleta de Bootstrap.
+// PT — O DSpace define estas cores semânticas independentemente da paleta do Bootstrap.
+// $warning: #ec9433;
+// $danger: #cf4444;
+// $light: #f8f9fa;
+// $dark: darken(#2b4e72, 17%);

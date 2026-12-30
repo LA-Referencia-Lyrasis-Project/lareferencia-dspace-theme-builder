@@ -1,0 +1,23 @@
+<div class="background-image-container mt-ncs">
+  <div class="container">
+    <div class="home-news-content py-4 px-2 py-sm-5 px-sm-0 mt-0 mb-4">
+      @if (homeNewsMetadataValue$ | async; as homeNewsMetadataValue) {
+        <div class="container">
+          <div class="jumbotron jumbotron-fluid">
+            <ds-markdown-viewer [value]="homeNewsMetadataValue"></ds-markdown-viewer>
+          </div>
+        </div>
+      }
+      @else {
+        <h1 class="display-2">{{ 'lareferencia.home-news.title' | translate }}</h1>
+        <p class="lead mb-0">{{ 'lareferencia.home-news.subtitle' | translate }}</p>
+      }
+    </div>
+  </div>
+  <picture class="background-image">
+    <source type="image/webp" srcset="assets/lareferencia-dspace-theme/images/banner.webp 2000w, assets/lareferencia-dspace-theme/images/banner-half.webp 1200w, assets/lareferencia-dspace-theme/images/banner-tall.webp 768w">
+    <source type="image/jpg" srcset="assets/lareferencia-dspace-theme/images/banner.jpg 2000w, assets/lareferencia-dspace-theme/images/banner-half.jpg 1200w, assets/lareferencia-dspace-theme/images/banner-tall.jpg 768w">
+    <img alt="" [src]="'assets/lareferencia-dspace-theme/images/banner.jpg'"/><!-- without the []="''" Firefox downloads both the fallback and the resolved image -->
+  </picture>
+  <small class="credits">{{ 'lareferencia.home-news.photo-credit' | translate }} <a href="https://www.pexels.com/@inspiredimages">&#64;inspiredimages</a></small>
+</div>

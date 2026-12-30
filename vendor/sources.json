@@ -1,0 +1,18 @@
+{
+  "dspace-angular": {
+    "repo": "https://github.com/DSpace/dspace-angular",
+    "tag": "dspace-10.0",
+    "commit": "7f59f6cf99f0d1fb4b2abe46e9f24a5e1ee01a49",
+    "libs": {
+      "bootstrap": "5.3.8",
+      "@fortawesome/fontawesome-free": "6.7.2",
+      "nouislider": "15.8.1",
+      "ngx-ui-switch": "16.1.0",
+      "orejime": "2.3.3"
+    }
+  },
+  "lareferencia-dspace-theme": {
+    "repo": "https://github.com/LA-Referencia-Lyrasis-Project/lareferencia-dspace-theme",
+    "commit": "0b80fa54ec7652ef8ff309f9d50ef946bda68986"
+  }
+}

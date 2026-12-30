@@ -1,0 +1,65 @@
+import { deflateSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import { customSass } from "./colors";
+import { checkImage, detectImage } from "./images";
+import { crc32, makeZip } from "./zip";
+
+const text = (s: string) => new TextEncoder().encode(s);
+
+/** PNG RGBA de un color. */
+function png(w: number, h: number): Uint8Array {
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type, "latin1"), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
+    return Buffer.concat([len, td, crc]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr.set([8, 6, 0, 0, 0], 8);
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]));
+}
+
+describe("ZIP", () => {
+  it("CRC-32 de referencia", () => expect(crc32(text("123456789")).toString(16)).toBe("cbf43926"));
+  it("escribe las entradas y el índice", () => {
+    const z = makeZip([{ name: "a.txt", data: text("hola") }, { name: "b/ñ.txt", data: text("x") }]);
+    const v = new DataView(z.buffer);
+    expect(v.getUint32(0, true)).toBe(0x04034b50);
+    expect(v.getUint32(z.length - 22, true)).toBe(0x06054b50);
+    expect(v.getUint16(z.length - 12, true)).toBe(2);
+  });
+});
+
+describe("imágenes", () => {
+  it("detecta formatos por contenido", () => {
+    expect(detectImage(png(2, 2))).toBe("png");
+    expect(detectImage(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("jpeg");
+    expect(detectImage(text("RIFF\0\0\0\0WEBPVP8 "))).toBe("webp");
+    expect(detectImage(text('<?xml version="1.0"?><svg/>'))).toBe("svg");
+  });
+  it("aplica las reglas de cada lugar", () => {
+    expect(checkImage(png(64, 64), "favicon")).toEqual({ kind: "png", width: 64, height: 64 });
+    expect(() => checkImage(png(64, 32), "favicon")).toThrow(/cuadrada/);
+    expect(() => checkImage(png(32, 32), "favicon")).toThrow(/48/);
+    expect(() => checkImage(text("<svg/>"), "favicon")).toThrow(/no admitido/);
+    expect(() => checkImage(new Uint8Array(600 * 1024).fill(1), "logo")).toThrow(/máximo/);
+  });
+  it("rechaza SVG con scripts o enlaces externos", () => {
+    expect(() => checkImage(text('<svg onload="x()"/>'), "logo")).toThrow(/scripts/);
+    expect(() => checkImage(text('<svg><image href="https://x/y.png"/></svg>'), "logo")).toThrow(/enlaces/);
+    expect(checkImage(text('<svg viewBox="0 0 1 1"><use href="#a"/></svg>'), "logo").kind).toBe("svg");
+  });
+  it("lee las medidas de un SVG", () => {
+    expect(checkImage(text('<svg width="10" height="10" viewBox="0 0 231.9 167.5"/>'), "logo")).toMatchObject({ width: 231.9, height: 167.5 });
+    expect(checkImage(text('<svg width="300px" height="80"/>'), "logo")).toMatchObject({ width: 300, height: 80 });
+    expect(() => checkImage(text('<svg width="100%" height="100%"/>'), "logo")).toThrow(/medidas/);
+  });
+});
+
+describe("colores", () => {
+  it("escribe solo los cambiados y rechaza lo que no sea #rrggbb", () => {
+    expect(customSass({})).toBe("");
+    expect(customSass({ primary: "#7a1f3d", "link-color": "#8b0000" })).toBe("$primary: #7a1f3d;\n$link-color: #8b0000;\n");
+    for (const bad of ["red", "#fff", "#12345g", "#000000; @import 'x'", ""]) expect(() => customSass({ primary: bad })).toThrow(/inválido/);
+  });
+});

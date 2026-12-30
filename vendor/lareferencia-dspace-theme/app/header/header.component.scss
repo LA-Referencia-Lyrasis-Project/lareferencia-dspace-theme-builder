@@ -1,0 +1,35 @@
+:host {
+  #main-site-header {
+    min-height: var(--ds-header-height);
+
+    @include media-breakpoint-up(md) {
+      height: var(--ds-header-height);
+    }
+
+    background-color: var(--ds-header-bg);
+
+    &-container {
+      min-height: var(--ds-header-height);
+    }
+  }
+
+  img#header-logo {
+    // Limit the height to the header by deriving the maximum width from the logo's aspect ratio
+    --logo-fit-width: calc((var(--ds-header-height) - 1rem) * var(--logo-ratio));
+    width: min(11rem, 37vw, var(--logo-fit-width));
+    height: auto;
+
+    @include media-breakpoint-only(md) {
+      width: min(8rem, var(--logo-fit-width));
+    }
+  }
+
+  button#navbar-toggler {
+    color: var(--ds-header-icon-color);
+
+    &:hover, &:focus {
+      color: var(--ds-header-icon-color-hover);
+    }
+  }
+
+}
