@@ -2,7 +2,7 @@
 
 Aplicación web estática para personalizar el [theme de LA Referencia](https://github.com/LA-Referencia-Lyrasis-Project/lareferencia-dspace-theme) y ver el resultado antes de instalarlo. Todo ocurre en el navegador: no hay servidor ni cuentas.
 
-**En desarrollo.** Por ahora permite elegir el estilo base (LA Referencia o DSpace), cambiar el logo, el favicon y los colores (con aviso de contraste bajo) y ver el resultado en una imitación de la portada, en escritorio y móvil. El trabajo se guarda solo en el navegador (IndexedDB). Todavía no exporta el theme.
+**En desarrollo.** Por ahora permite elegir el estilo base (LA Referencia o DSpace), cambiar el logo, el favicon y los colores (con aviso de contraste bajo) y ver el resultado en una imitación de la portada, en escritorio y móvil. El trabajo se guarda solo en el navegador (IndexedDB). **Descargar theme** genera un ZIP con el theme personalizado y **Abrir ZIP** lo vuelve a cargar para seguir editando.
 
 ## Desarrollo
 
@@ -19,6 +19,8 @@ npm run build    # genera dist/
 
 - `src/sass/`: compila el SCSS real del theme en un worker.
 - `src/model/`: colores, imágenes, proyecto, guardado local y ZIP.
+- `src/model/exportTheme.ts` y `LEEME.txt`: arman el ZIP a partir de `vendor/`.
+- `src/model/importTheme.ts` y `unzip.ts`: leen del ZIP solo `theme-project.json` y las imágenes, con validación y límites.
 - `src/components/`: controles y vista previa.
 - `src/preview/`: portadas capturadas de un DSpace 10 real, con datos ficticios. No se editan a mano.
 - `vendor/`: copia del theme y de los estilos de DSpace 10.0. No se edita a mano; `vendor/sources.json` indica el commit y las versiones de origen.

@@ -1,4 +1,4 @@
-// ZIP sin dependencias.
+// Escritura de ZIP sin dependencias. La lectura está en unzip.ts.
 
 // ───── ZIP (método "store", sin compresión: las imágenes ya vienen comprimidas) ─────
 const CRC_TABLE = (() => {
@@ -17,7 +17,7 @@ export function crc32(data: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-export interface ZipEntry { name: string; data: Uint8Array }
+export interface ZipEntry { name: string; data: Uint8Array; executable?: boolean }
 
 export function makeZip(entries: ZipEntry[], when = new Date()): Uint8Array {
   const enc = new TextEncoder();
@@ -34,10 +34,11 @@ export function makeZip(entries: ZipEntry[], when = new Date()): Uint8Array {
     lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
     const local = concat([new Uint8Array(lh.buffer), name, e.data]);
     const ch = new DataView(new ArrayBuffer(46));
-    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, (3 << 8) | 20, true); // creado en Unix: conserva los permisos
+     ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
     ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
     ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
-    ch.setUint16(28, name.length, true); ch.setUint32(38, e.name.endsWith("/") ? 0x10 : 0, true); ch.setUint32(42, offset, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(38, ((e.executable ? 0o100755 : 0o100644) << 16) >>> 0, true); ch.setUint32(42, offset, true);
     centrals.push(concat([new Uint8Array(ch.buffer), name]));
     locals.push(local);
     offset += local.length;

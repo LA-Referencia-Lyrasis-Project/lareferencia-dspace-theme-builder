@@ -1,5 +1,5 @@
 import { COLORS, HEX, type BaseStyle, type ColorOverrides } from "./colors";
-import { checkImage, type ImageSlot, type ThemeImage } from "./images";
+import { EXT, checkImage, type ImageKind, type ImageSlot, type ThemeImage } from "./images";
 
 /** Todo lo que el usuario eligió. */
 export interface Project {
@@ -10,6 +10,14 @@ export interface Project {
 }
 
 export const emptyProject = (): Project => ({ base: "lareferencia", colors: {}, logo: null, favicon: null });
+
+/** Nombre de la carpeta del theme: está fijo en su instalador y en las rutas de sus recursos. */
+export const THEME_FOLDER = "lareferencia-dspace-theme";
+export const PROJECT_FILE = "theme-project.json";
+export const PROJECT_FORMAT = "lareferencia-theme-project";
+export const PROJECT_VERSION = 1;
+/** Ruta de la imagen dentro del theme. */
+export const imagePath = (slot: ImageSlot, kind: ImageKind) => slot === "logo" ? `assets/images/logo.${EXT[kind]}` : `assets/images/favicons/favicon.${EXT[kind]}`;
 
 export const isEmpty = (p: Project) => p.base === "lareferencia" && !Object.keys(p.colors).length && !p.logo && !p.favicon;
 

@@ -1,0 +1,48 @@
+THEME PERSONALIZADO PARA DSPACE 10
+
+Contenido
+  lareferencia-dspace-theme/  El theme. No cambie el nombre de esta carpeta.
+  theme-project.json          Lo elegido en el constructor.
+
+Guarde este ZIP sin modificar: con "Abrir ZIP", en el constructor, se puede
+volver a editar.
+
+IMPORTANTE: el instalador y el theme ejecutan código en su servidor. Instale
+solo ZIP descargados del constructor oficial de LA Referencia.
+
+Copiar los archivos no alcanza: después de instalar hay que recompilar el
+frontend. La compilación puede usar hasta 4 GB de memoria.
+
+
+DSPACE 10 TRADICIONAL
+
+1. Descomprima el ZIP y copie la carpeta lareferencia-dspace-theme dentro de
+   src/themes/, en el código de DSpace Angular. Si ya hay una de una versión
+   anterior, quítela antes.
+
+2. Desde la raíz de DSpace Angular, con las dependencias ya instaladas:
+
+     bash src/themes/lareferencia-dspace-theme/install.sh
+     npm run build:prod
+
+3. Publique la compilación y reinicie el frontend como lo hace siempre.
+
+
+DSPACE 10 CON lareferencia-dspace-docker
+
+1. Descomprima el ZIP en el servidor e indique la ruta completa de la carpeta
+   del theme en el archivo .env:
+
+     DSPACE_FRONTEND_THEME_REPO=/ruta/a/lareferencia-dspace-theme
+
+2. Desde la carpeta de lareferencia-dspace-docker, si es el primer theme:
+
+     ./dspace.sh apply-theme
+
+   Si ya hay un theme instalado (reemplaza el anterior y sus cambios):
+
+     ./dspace.sh update-theme
+
+3. Recompile:
+
+     ./dspace.sh rebuild frontend

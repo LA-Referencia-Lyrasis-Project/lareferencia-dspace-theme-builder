@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Controls } from "./components/Controls";
+import { ProjectFile } from "./components/ProjectFile";
 import { useObjectUrl } from "./components/ImageInput";
 import { Preview } from "./components/Preview";
 import { validColors } from "./model/colors";
@@ -33,9 +34,12 @@ function Editor({ project, onChange, save }: EditorProps) {
   const colors = useMemo(() => validColors(project.colors), [project.colors]);
   const { css, base: shown, ms, busy, error } = useThemeCss(project.base, colors);
   const favicon = useObjectUrl(project.favicon);
+  // Cambia al reemplazar todo el proyecto: limpia los mensajes de error de los controles.
+  const [generation, setGeneration] = useState(0);
+  const replace = (p: Project) => { onChange(() => p); setGeneration((n) => n + 1); };
 
   const startOver = () => {
-    if (window.confirm("Se borrarán el logo, el favicon y los colores que eligió. ¿Empezar de nuevo?")) onChange(emptyProject);
+    if (window.confirm("Se borrarán el logo, el favicon y los colores que eligió. Si quiere conservarlos, descargue antes el theme. ¿Empezar de nuevo?")) replace(emptyProject());
   };
 
   return (
@@ -48,13 +52,14 @@ function Editor({ project, onChange, save }: EditorProps) {
           </span>
           <span className={save === "error" ? "error" : "muted"} data-save={save}>{SAVE_TEXT[save]}</span>
           {!isEmpty(project) && <button type="button" className="link small" onClick={startOver}>Empezar de nuevo</button>}
+          <ProjectFile project={project} onOpen={replace} />
         </div>
       </header>
       {save === "error" && (
         <p className="save-error" role="alert">El navegador no permite guardar los cambios: si cierra o recarga la página, se pierden. Suele pasar en ventanas privadas o cuando falta espacio.</p>
       )}
       <main className="editor">
-        <Controls project={project} onChange={onChange} />
+        <Controls key={generation} project={project} onChange={onChange} />
         <section className="preview-pane" aria-label="Vista previa">
           <div className="view-bar">
             <div className="segmented" role="group" aria-label="Tamaño de pantalla">
