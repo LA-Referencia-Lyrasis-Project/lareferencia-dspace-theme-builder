@@ -95,6 +95,8 @@ main.editor { max-width: none; display: grid; grid-template-columns: 340px minma
 .segmented button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
 .segmented button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: 0; }
 .segmented button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.app-status { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.save-error { margin: 12px 24px 0; padding: 8px 12px; background: var(--warn-soft); color: var(--warn); border-radius: 4px; }
 .browser-tab { display: inline-flex; gap: 8px; align-items: center; padding: 5px 14px; font-size: 12px; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
 .browser-tab img { object-fit: contain; }
 .preview { height: max(420px, calc(100vh - 195px)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow: hidden; }

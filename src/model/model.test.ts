@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { customCss, customSass, effectiveColor, validColors } from "./colors";
 import { contrast, contrastWarnings } from "./contrast";
 import { checkImage, detectImage } from "./images";
+import { emptyProject, isEmpty, parseProject } from "./project";
 import { crc32, makeZip } from "./zip";
 
 const text = (s: string) => new TextEncoder().encode(s);
@@ -90,5 +91,25 @@ describe("contraste", () => {
     expect(Object.keys(contrastWarnings("dspace", { primary: "#ffee00" }))).toEqual(["primary", "footer-background-color"]);
     expect(Object.keys(contrastWarnings("lareferencia", { primary: "#ffee00" }))).toEqual(["primary", "lareferencia-home-news-color"]);
     expect(contrastWarnings("lareferencia", { primary: "#7a1f3d" })).toEqual({});
+  });
+});
+
+describe("proyecto leído de afuera", () => {
+  it("recupera lo válido", () => {
+    const data = png(64, 64);
+    const p = { base: "dspace", colors: { primary: "#7a1f3d" }, logo: null, favicon: { kind: "png", width: 64, height: 64, data } };
+    expect(parseProject(p)).toEqual(p);
+    expect(isEmpty(parseProject(p))).toBe(false);
+  });
+  it("descarta lo demás", () => {
+    expect(parseProject(null)).toEqual(emptyProject());
+    expect(parseProject("x")).toEqual(emptyProject());
+    expect(parseProject({
+      base: "otro", colors: { primary: "red; }", secondary: 3, inventado: "#112233", info: "#112233" },
+      logo: { kind: "png", width: 1, height: 1, data: text('<svg viewBox="0 0 1 1" onload="x()"/>') }, favicon: { data: "x" }, extra: 1,
+    })).toEqual({ ...emptyProject(), colors: { info: "#112233" } });
+  });
+  it("las medidas salen de la imagen, no de lo declarado", () => {
+    expect(parseProject({ logo: { kind: "svg", width: 9, height: 9, data: png(30, 10) } }).logo).toMatchObject({ kind: "png", width: 30, height: 10 });
   });
 });

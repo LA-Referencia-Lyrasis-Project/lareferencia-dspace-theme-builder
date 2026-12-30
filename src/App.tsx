@@ -3,7 +3,8 @@ import { Controls } from "./components/Controls";
 import { useObjectUrl } from "./components/ImageInput";
 import { Preview } from "./components/Preview";
 import { validColors } from "./model/colors";
-import { emptyProject, type Project } from "./model/project";
+import { emptyProject, isEmpty, type Project } from "./model/project";
+import { useProject, type SaveState } from "./model/useProject";
 import { baseImages } from "./preview/assets";
 import type { View } from "./preview/pages";
 import { useThemeCss } from "./sass/useThemeCss";
@@ -13,23 +14,47 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "mobile", label: "Móvil" },
 ];
 
+const SAVE_TEXT: Record<SaveState, string> = {
+  idle: "Los cambios se guardan solos en este navegador",
+  saving: "Guardando…",
+  saved: "Guardado en este navegador",
+  error: "No se pudo guardar",
+};
+
 export function App() {
-  const [project, setProject] = useState<Project>(emptyProject);
+  const { project, change, save } = useProject();
+  return project && <Editor project={project} onChange={change} save={save} />;
+}
+
+interface EditorProps { project: Project; onChange: (update: (p: Project) => Project) => void; save: SaveState }
+
+function Editor({ project, onChange, save }: EditorProps) {
   const [view, setView] = useState<View>("desktop");
   const colors = useMemo(() => validColors(project.colors), [project.colors]);
   const { css, base: shown, ms, busy, error } = useThemeCss(project.base, colors);
   const favicon = useObjectUrl(project.favicon);
 
+  const startOver = () => {
+    if (window.confirm("Se borrarán el logo, el favicon y los colores que eligió. ¿Empezar de nuevo?")) onChange(emptyProject);
+  };
+
   return (
     <>
       <header className="app-header">
         <div className="brand"><h1>Constructor de themes</h1><span>LA Referencia · DSpace 10</span></div>
-        <span className="muted small" role="status" data-ms={busy ? undefined : ms}>
-          {error ? "No se pudo actualizar la vista previa" : busy ? "Actualizando…" : "Vista previa al día"}
-        </span>
+        <div className="app-status small">
+          <span className="muted" role="status" data-ms={busy ? undefined : ms}>
+            {error ? "No se pudo actualizar la vista previa" : busy ? "Actualizando…" : "Vista previa al día"}
+          </span>
+          <span className={save === "error" ? "error" : "muted"} data-save={save}>{SAVE_TEXT[save]}</span>
+          {!isEmpty(project) && <button type="button" className="link small" onClick={startOver}>Empezar de nuevo</button>}
+        </div>
       </header>
+      {save === "error" && (
+        <p className="save-error" role="alert">El navegador no permite guardar los cambios: si cierra o recarga la página, se pierden. Suele pasar en ventanas privadas o cuando falta espacio.</p>
+      )}
       <main className="editor">
-        <Controls project={project} onChange={setProject} />
+        <Controls project={project} onChange={onChange} />
         <section className="preview-pane" aria-label="Vista previa">
           <div className="view-bar">
             <div className="segmented" role="group" aria-label="Tamaño de pantalla">
