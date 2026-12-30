@@ -79,5 +79,12 @@ main.editor { max-width: none; display: grid; grid-template-columns: 320px minma
 .controls { padding: 16px; }
 .controls fieldset { border: 0; padding: 0; margin: 0 0 14px; }
 .controls legend { font-size: 13px; color: var(--mute); padding: 0; }
-.preview { width: 100%; height: calc(100vh - 120px); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.view-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 10px; }
+.segmented { display: inline-flex; }
+.segmented button { background: var(--card); color: var(--accent); padding: 4px 12px; font-size: 13px; border-radius: 0; }
+.segmented button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.segmented button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: 0; }
+.segmented button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.preview { height: max(420px, calc(100vh - 165px)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow: hidden; }
+.preview iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }
 @media (max-width: 900px) { main.editor { grid-template-columns: 1fr; } }

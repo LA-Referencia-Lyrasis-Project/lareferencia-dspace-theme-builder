@@ -1,0 +1,38 @@
+// Archivos del theme y fuentes que usan las páginas capturadas y el CSS compilado.
+import type { BaseStyle } from "../model/colors";
+
+const THEME = "/vendor/lareferencia-dspace-theme/";
+const VARIANT = THEME + "variants/dspace/";
+const IN_DSPACE = "assets/lareferencia-dspace-theme/";
+
+const files = import.meta.glob<string>(
+  [
+    "/vendor/lareferencia-dspace-theme/assets/images/*.*",
+    "/vendor/lareferencia-dspace-theme/variants/dspace/assets/images/*.*",
+    "/vendor/lareferencia-dspace-theme/variants/dspace/assets/fonts/*.woff2",
+    "/vendor/dspace-angular/libs/@fortawesome/fontawesome-free/webfonts/*.woff2",
+  ],
+  { query: "?url", import: "default", eager: true },
+);
+const absolute = (url: string) => new URL(url, document.baseURI).href;
+const fonts = new Map(Object.entries(files).filter(([path]) => path.endsWith(".woff2")).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1), url]));
+
+/** Reemplaza las rutas de imágenes de DSpace por las del builder. */
+export function withImages(html: string, base: BaseStyle): string {
+  return html.replace(new RegExp(`${IN_DSPACE}([\\w./-]+)`, "g"), (path, file: string) => {
+    const url = (base === "dspace" ? files[`${VARIANT}assets/${file}`] : undefined) ?? files[`${THEME}assets/${file}`];
+    if (!url) console.warn(`Vista previa: falta ${path}`);
+    return url ? absolute(url) : "data:,";
+  });
+}
+
+/** Las hojas construidas no tienen URL propia: las fuentes van con ruta absoluta y lo que la portada no usa se quita. */
+export function withFonts(css: string): string {
+  return css
+    // Alternativa .ttf de Font Awesome para navegadores sin woff2.
+    .replace(/,\s*url\([^)]*\.ttf[^)]*\)\s*format\([^)]*\)/g, "")
+    .replace(/url\(\s*(["']?)(?!data:)([^"')]+)\1\s*\)/g, (_, _quote, path: string) => {
+      const url = fonts.get(path.slice(path.lastIndexOf("/") + 1));
+      return url ? `url("${absolute(url)}")` : "none";
+    });
+}

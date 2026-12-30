@@ -20,7 +20,7 @@ const archive = (cwd, dest, ...paths) => {
 // Estilos de paquetes que importa src/styles/_vendor.scss, en las versiones que instala DSpace.
 const LIBS = {
   bootstrap: ["scss", "LICENSE"],
-  "@fortawesome/fontawesome-free": ["scss", "LICENSE.txt"],
+  "@fortawesome/fontawesome-free": ["scss", "LICENSE.txt", ...["solid-900", "regular-400", "brands-400", "v4compatibility"].map((n) => `webfonts/fa-${n}.woff2`)],
   nouislider: ["dist/nouislider.min.css"],
   "ngx-ui-switch": ["ui-switch.component.scss", "LICENSE"],
   orejime: ["dist/orejime.scss", "LICENSE"],

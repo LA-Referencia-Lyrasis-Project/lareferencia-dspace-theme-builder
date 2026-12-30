@@ -19,6 +19,10 @@ export default defineConfig({
   // Rutas relativas: funciona en la raíz de un dominio o en un subdirectorio (GitHub Pages).
   base: "./",
   worker: { format: "es" },
+  // Vite descubre tarde lo que importa el worker: sin esto, el primer arranque recarga la página a mitad de la compilación.
+  optimizeDeps: { include: ["sass"] },
+  // Sin incrustar archivos chicos como data: la CSP no lo permite para las fuentes.
+  build: { assetsInlineLimit: 0 },
   // Vitest vacía los estilos por defecto, y los tests compilan el SCSS real.
   test: { css: true },
 });

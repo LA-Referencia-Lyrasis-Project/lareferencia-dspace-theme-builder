@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Preview } from "./components/Preview";
 import { ColorInput } from "./components/inputs";
 import { COLORS, HEX, type BaseStyle, type ColorOverrides } from "./model/colors";
+import type { View } from "./preview/pages";
 import { useThemeCss } from "./sass/useThemeCss";
 
 const BASES: { id: BaseStyle; label: string }[] = [
@@ -9,12 +10,18 @@ const BASES: { id: BaseStyle; label: string }[] = [
   { id: "dspace", label: "DSpace" },
 ];
 
+const VIEWS: { id: View; label: string }[] = [
+  { id: "desktop", label: "Escritorio" },
+  { id: "mobile", label: "Móvil" },
+];
+
 export function App() {
+  const [view, setView] = useState<View>("desktop");
   const [base, setBase] = useState<BaseStyle>("lareferencia");
   const [colors, setColors] = useState<ColorOverrides>({});
   // Mientras se escribe un código incompleto se compila con el valor del estilo base.
   const valid = useMemo(() => Object.fromEntries(Object.entries(colors).filter(([, v]) => HEX.test(v))) as ColorOverrides, [colors]);
-  const { css, ms, busy, error } = useThemeCss(base, valid);
+  const { css, base: shown, ms, busy, error } = useThemeCss(base, valid);
 
   return (
     <>
@@ -37,7 +44,15 @@ export function App() {
           ))}
           {error && <p className="error small" role="alert">{error}</p>}
         </section>
-        <Preview css={css} />
+        <section aria-label="Vista previa">
+          <div className="view-bar">
+            <div className="segmented" role="group" aria-label="Tamaño de pantalla">
+              {VIEWS.map((v) => <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setView(v.id)}>{v.label}</button>)}
+            </div>
+            <span className="muted small">Imitación con datos ficticios. Su sitio mostrará su propio contenido.</span>
+          </div>
+          {css === null ? <div className="preview" /> : <Preview base={shown} view={view} css={css} />}
+        </section>
       </main>
     </>
   );
